@@ -61,8 +61,8 @@ int main(void)
             }
     const UsageRecord adjacent[]={{0,0,10},{0,10,20}};
     check(adjacent,2,4,30);
-    const UsageRecord repeated[]={{0,0,10},{1,5,8},{0,15,25},{2,18,22}};
-    check(repeated,4,4,30);
+    const UsageRecord repeated[]={{0,0,10},{1,5,8},{0,15,25},{2,18,22},{3,18,20}};
+    check(repeated,5,4,30);
     const UsageRecord bad[]={{0,0,10},{0,5,15}};
     assert(!validate_records(bad,2,4,30));
     const UsageRecord bad_seat[]={{4,0,1}}, bad_time[]={{0,2,2}},

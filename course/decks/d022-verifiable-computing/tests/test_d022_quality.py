@@ -25,5 +25,23 @@ class OccupancyTests(unittest.TestCase):
             self.assertIn('empty\ndirect\n[0,30) count=0\npeak=0 min_free=4\npeak_interval=[0,30)',run('demo','boundary'))
             self.assertTrue(run('demo','boundary').endswith('overlap\ninvalid records\n'))
 
+    def test_page_state_and_source_alignment(self):
+        import re
+        from html import unescape
+        doc = (DECK/'index.html').read_text(encoding='utf-8')
+        c = (DECK/'code/occupancy_demo.c').read_text(encoding='utf-8')
+        ids = re.findall(r'<section class="slide"[^>]*data-page-id="([^"]+)"', doc)
+        self.assertEqual(len(ids), 46)
+        self.assertEqual(len(set(ids)), 46)
+        self.assertEqual(ids[-1], 'homework')
+        frames = re.findall(r'data-group-time="(\d+)" data-phase="check" data-count="(\d+)"', doc)
+        self.assertEqual(frames, [('0','1'),('5','2'),('15','2'),('20','2'),('25','1'),('30','0')])
+        self.assertEqual(len(re.findall(r'data-phase="predict"', doc)), 6)
+        for func in ['count_at','build_events','sort_events','scan_events']:
+            snippet = re.search(r'static [^\n]+ '+func+r'\([^\n]*\n(?:.*\n)*?}', c).group(0)
+            self.assertIn(snippet, unescape(doc))
+        self.assertIn('第 7 章选择题（2）；第 8 章选择题（1）（12）（13）',doc)
+        self.assertNotIn('t<e_i',doc)
+
 if __name__ == '__main__':
     unittest.main()
