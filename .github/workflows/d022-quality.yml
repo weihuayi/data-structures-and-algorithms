@@ -36,6 +36,9 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
       - name: Inspect all D022 pages and supported interactions
         run: python3 tools/deck/check.py D022 --screenshots all --output /tmp/d022-quality
+      - name: Check projected code blocks for nested horizontal clipping
+        if: always()
+        run: node course/decks/d022-verifiable-computing/tests/check_code_visibility.cjs /tmp/d022-quality/code-visibility.json
       - name: Preserve raw browser reports and screenshots
         if: always()
         uses: actions/upload-artifact@v7.0.2

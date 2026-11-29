@@ -15,3 +15,7 @@
 ## T6 R2：首轮回归及局部修订
 
 R1 提交 `b6e0e502d8e50be713a13e768198b679ddda5af1`，CI [46211520186](https://github.com/weihuayi/data-structures-and-algorithms/actions/runs/46211520186)，原始定向截图 artifact 15290335541，影响验证 artifact 15290161646。原 7 处溢出已消除；真实机器报告 984 pass、2 fail（19 页 4px、34 页 13px，均 1280×720）。静态全课程、作业、语义单测、检查器回归通过。R2 调整 19 页表格及标题间距、34 页合并冗余说明；32 页消除误导性的跨行箭头，36 页 C11 函数只调整换行并同步页面代码，确保投影完整。当前状态仍为待最终真实复验与教师审阅。
+
+## T6 R3：内部代码可见性专项复验
+
+R2 提交 `d7a6efcf0d686e444ca2bd782052cd7320099799`，CI [46211934480](https://github.com/weihuayi/data-structures-and-algorithms/actions/runs/46211934480)，定向截图 artifact 15290157269、scoped artifact 15289194322、源码快照 artifact 15289798476。原始浏览器 986/986 pass；verify.py scoped-pass，0 阻断、0 历史（其范围为 D022 与 patterns/single-task，不是全课程全部旧讲通过）。原尺寸 1280×720 第 36 页人工自审发现扫描函数签名末尾仍裁切，因此不以 R2 机器通过宣布交付。R3 仅将参数换行，正式 Python 构建及两项 C11/页面专项测试已在从 R2 归档还原的本地源码树实际通过。新增本讲局部 Playwright 检查：两尺寸所有默认及核对展开态可见 pre 的 scrollWidth-clientWidth 不超过 1px。共享检查器不变。最终截图、完整范围机器证据及版本绑定 review.py 记录通过 PR 审阅说明和外部证据关联；不在最终验证后修改本文件造成指纹失效。

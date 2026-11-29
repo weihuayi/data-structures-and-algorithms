@@ -45,7 +45,8 @@ while (i &lt; m &amp;&amp; events[i].time == t) {
     ++i;
 }
 count += delta;</code></pre><p>先累计同一时刻的全部事件，再更新有效占用状态。</p></div></details></div></div></div></section><section class="slide" id="slide-36" data-title="怎样由扫描状态生成占用时段？" data-page-id="segments-code" data-role="content" data-section-id="program"><div class="slide-inner"><p class="kicker">第五部分 · C11 实现与计算验证</p><h2>怎样由扫描状态生成占用时段？</h2><div class="d22-code-split"><div class="panel"><h3>① 输出此前状态</h3><pre data-code-part="scan-1"><code>static Profile scan_events(
-    const Event events[], int m, int duration)
+    const Event events[],
+    int m, int duration)
 {
     Profile p = {0};
     int left = 0, count = 0, i = 0;

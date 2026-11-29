@@ -80,7 +80,8 @@ static void sort_events(Event events[], int m)
 }
 
 static Profile scan_events(
-    const Event events[], int m, int duration)
+    const Event events[],
+    int m, int duration)
 {
     Profile p = {0};
     int left = 0, count = 0, i = 0;
