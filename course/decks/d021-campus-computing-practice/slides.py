@@ -140,4 +140,4 @@ COURSE.add("final-practice-release", "课后作业：期末综合计算实践大
 
 SLIDES = COURSE.finalize()
 PAGE_IDS = [page["id"] for page in COURSE.pages]
-assert len(SLIDES) == 32
+assert len(SLIDES) == 35
