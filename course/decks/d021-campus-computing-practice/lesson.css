@@ -31,3 +31,10 @@
  .deck .slide[data-page-id="campus-relations"] svg{max-height:250px!important}
 }
 @media(max-width:900px){.deck .d21-columns{grid-template-columns:1fr}.deck .d21-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Campus practice: four concise conceptual stages; no project data in public deck. */
+.deck .d21-practice-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+.deck .d21-practice-flow>div{display:grid;gap:9px;align-content:start;border:1px solid #c5d9e7;border-top:4px solid #246c9d;background:#f7fafc;border-radius:6px;padding:14px 12px;min-width:0}
+.deck .d21-practice-flow strong{color:#204e73;font-size:clamp(23px,1.85vw,29px)}
+.deck .d21-practice-flow span{font-size:clamp(21px,1.55vw,25px);line-height:1.4}
+@media(max-width:900px){.deck .d21-practice-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}

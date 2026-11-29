@@ -61,7 +61,9 @@ class D021Quality(unittest.TestCase):
         from terminology import first_uses
         results = first_uses(self.model.SLIDES)
         self.assertEqual([(x["term"], x["page"], x["status"]) for x in results],
-                         [("BFS", 4, "pass"), ("FIFO", 29, "pass"), ("AI", 30, "pass")])
+                         [("BFS", self.model.PAGE_IDS.index("knowledge-vs-ability") + 1, "pass"),
+                          ("FIFO", self.model.PAGE_IDS.index("practice-c") + 1, "pass"),
+                          ("AI", self.model.PAGE_IDS.index("practice-process") + 1, "pass")])
         case = self.pages["knowledge-vs-ability"][1]
         self.assertIn("给定一个图、起始顶点和邻接访问顺序", case)
         self.assertIn("假设学校拟在上下课高峰期限制部分道路的机动车通行", case)
@@ -70,6 +72,22 @@ class D021Quality(unittest.TestCase):
         self.assertLess(timing.index("从甲楼到达乙楼"), timing.index("第二门课改在甲楼"))
         self.assertIn("无向无权", self.pages["practice-b"][1])
         self.assertIn("同时到达时按编号数值升序", self.pages["practice-c"][1])
+
+    def test_real_practice_public_boundary_and_order(self):
+        ids = self.model.PAGE_IDS
+        sequence = ["open-discussion", "research-connection", "research-timetable",
+                    "research-shuttle", "research-delivery", "part-model", "define-task",
+                    "practice-a", "final-practice-release"]
+        self.assertEqual([ids.index(x) for x in sequence], sorted(ids.index(x) for x in sequence))
+        self.assertEqual(len(ids), 35)
+        self.assertIn("不能独立解决整个排课问题", self.pages["research-timetable"][1])
+        self.assertIn("不是实际客流或运营效果", self.pages["research-shuttle"][1])
+        self.assertIn("运营效果仍需验证", self.pages["research-delivery"][1])
+        # No private project URLs, internal data or private classroom attachments in public slides.
+        doc = (DECK / "index.html").read_text(encoding="utf-8")
+        for forbidden in ("github.com/suanhaitech/", "Current-Map-Data.json", "fixed_night",
+                          "campus-practice-teacher", "1,089", "1,879", "24.3543"):
+            self.assertNotIn(forbidden, doc)
 
     def test_reference_programs_strict_c11_and_outputs(self):
         cases = {
