@@ -57,6 +57,20 @@ class D021Quality(unittest.TestCase):
         self.assertNotIn("期末题目", self.pages["timetable-impact"][1])
         self.assertIn("时间段宽度不按比例", self.pages["timetable-impact"][1])
 
+    def test_teacher_review_revision(self):
+        from terminology import first_uses
+        results = first_uses(self.model.SLIDES)
+        self.assertEqual([(x["term"], x["page"], x["status"]) for x in results],
+                         [("BFS", 4, "pass"), ("FIFO", 29, "pass"), ("AI", 30, "pass")])
+        case = self.pages["knowledge-vs-ability"][1]
+        self.assertIn("给定一个图、起始顶点和邻接访问顺序", case)
+        self.assertIn("假设学校拟在上下课高峰期限制部分道路的机动车通行", case)
+        timing = self.pages["timetable-impact"][1]
+        self.assertLess(timing.index("分析现有安排"), timing.index("思考改变后的安排"))
+        self.assertLess(timing.index("从甲楼到达乙楼"), timing.index("第二门课改在甲楼"))
+        self.assertIn("无向无权", self.pages["practice-b"][1])
+        self.assertIn("同时到达时按编号数值升序", self.pages["practice-c"][1])
+
     def test_reference_programs_strict_c11_and_outputs(self):
         cases = {
             "task_a_timetable.c": ["C1 -> C2：可用 20 分钟，需要 25 分钟：不足 5 分钟", "C4 -> C5：可用 20 分钟，需要 25 分钟：不足 5 分钟", "C2 -> C3：可用 20 分钟，需要 20 分钟：满足", "所有相邻课程均满足移动时间要求", "课表为空"],

@@ -14,6 +14,7 @@ import tempfile
 from build import DECKS, EXAMPLES, ROOT, PLAN_START, PLAN_END, load_deck, render_document
 from components import contract_checks
 from cognitive_checks import prediction_checks, storyboard_checks
+from terminology import enforced, first_uses
 from dependencies import dependency_manifest
 from headers import header_checks
 from instructions import context_checks
@@ -61,6 +62,8 @@ def check_source(deck):
         if repo_deck:
             result['checks'].append({'check': 'deck-identity', 'status': 'pass' if mod.DECK_ID == folder_id else 'fail',
                                      'detail': f'DECK_ID={mod.DECK_ID}; directory identity={folder_id}; update copied source identity'})
+        if repo_deck and enforced(folder_id):
+            result['checks'].extend(first_uses(mod.SLIDES))
         required = repo_deck and folder_id not in legacy
         result['contract'] = {'status': 'required-but-missing' if required and course is None else 'legacy' if course is None else 'adopted',
                               'version': getattr(course, 'version', None)}
@@ -116,7 +119,7 @@ def main(argv=None):
         parser.error('--static-only, --default-pages and --review-context-only are different scopes; choose one')
     validators = ['check.py', 'check-browser.cjs', 'review-context.cjs', 'headers.py', 'components.py', 'dependencies.py', 'legacy.json',
                   'impact.py', 'verify.py', 'legacy_baseline.py', 'package-lock.json',
-                  'instructions.py', 'navigation.py', 'review.py', 'cognitive_checks.py']
+                  'instructions.py', 'navigation.py', 'review.py', 'cognitive_checks.py', 'terminology.py']
     report = {'schemaVersion': 2, 'createdAt': datetime.now(timezone.utc).isoformat(),
               'mode': 'static-only' if args.static_only else 'default-pages' if args.default_pages else 'review-context' if args.review_context_only else 'full', 'python': sys.version.split()[0],
               'validationFiles': {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in validators},

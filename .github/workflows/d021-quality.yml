@@ -20,6 +20,9 @@ jobs:
           python3 tools/deck/build.py D021
           git diff --exit-code -- course/decks/d021-campus-computing-practice/index.html course/decks/d021-campus-computing-practice/README.md
           python3 -m unittest discover -s course/decks/d021-campus-computing-practice/tests -v
+          python3 -m unittest discover -s tools/deck/tests -p 'test_terminology.py' -v
+          mkdir -p /tmp/d021-terminology
+          python3 tools/deck/terminology.py --diagnose-legacy > /tmp/d021-terminology/legacy.json
           python3 tools/deck/check_homework.py
           python3 tools/deck/check.py D021 --static-only
       - uses: actions/setup-node@v7.1.0
@@ -40,6 +43,8 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: d021-quality-evidence
-          path: /tmp/d021-quality
+          path: |
+            /tmp/d021-quality
+            /tmp/d021-terminology
           if-no-files-found: warn
           retention-days: 14
