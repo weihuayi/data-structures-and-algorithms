@@ -23,7 +23,7 @@ COURSE.add("cover", "从校园生活到计算问题",
 COURSE.outline(title="今天我们将怎样重新认识数据结构与算法？")
 COURSE.start_section("learning")
 COURSE.add("knowledge-vs-ability", "学过一种算法，就意味着会解决问题吗？",
-    "<div class=\"columns d21-columns\"><div class=\"panel\"><h3>教材中的任务</h3><p>给定一个图、起始顶点和邻接访问顺序，执行广度优先搜索（Breadth-First Search, BFS），写出顶点访问序列。</p><p><strong>计算问题、输入和要求已经明确。</strong></p></div><div class=\"panel\"><h3>现实中的任务</h3><p>假设学校拟在上下课高峰期限制部分道路的机动车通行，怎样判断这一措施能否改善校园交通？</p><p><strong>需要先理解问题，再确定所需信息与计算任务。</strong></p></div></div><div class=\"quote\">会执行算法与会提出并解决计算问题，是不同层次的能力。</div>",
+    "<div class=\"columns d21-columns\"><div class=\"panel\"><h3>教材中的任务</h3><p>给定一个图、起始顶点和邻接访问顺序，执行广度优先搜索（Breadth-First Search, BFS），写出顶点访问序列。</p><p><strong>计算问题、输入和要求已经明确。</strong></p></div><div class=\"panel\"><h3>现实中的任务</h3><p>假设学校拟在上下课高峰期限制部分道路的机动车通行，怎样判断这一措施能否改善校园交通？</p><p><strong>先理解问题，再确定所需信息与计算任务。</strong></p></div></div><div class=\"quote\">会执行算法与会提出并解决计算问题，是不同层次的能力。</div>",
     section="learning", role="content", goal="区分知识记忆、算法执行和独立问题解决", activity="先独立回忆自己遇到的困难，再听同学回答")
 
 COURSE.add("learning-purpose", "学习怎样帮助我们认识和改善生活？",
@@ -107,7 +107,7 @@ COURSE.add("practice-a", "题目 A｜校园课表合理性分析",
     section="practice", role="content", goal="认识课表检查的目标、对象和边界", activity="理解题意，不展示参考程序或正式答案")
 
 COURSE.add("practice-b", "题目 B｜校园道路网络与路径分析",
-    "<div class=\"columns d21-columns\"><div class=\"panel\"><h3>现实背景</h3><p>施工或其他通行条件变化，可能改变校园中的出行路线。</p></div><div class=\"panel\"><h3>计算任务</h3><p>给定无向无权道路网络，判断指定地点间的可达性，求最少边数路径，并比较道路关闭前后的结果。</p></div></div><p class=\"d21-task-note\"><strong>知识入口：</strong>图、队列、广度优先搜索（BFS）。</p><p class=\"d21-task-note\"><strong>模型边界：</strong>最少边数不等于实际最短距离。</p>",
+    "<div class=\"columns d21-columns\"><div class=\"panel\"><h3>现实背景</h3><p>施工或其他通行条件变化，可能改变校园中的出行路线。</p></div><div class=\"panel\"><h3>计算任务</h3><p>给定无向无权路网，判断指定地点间的可达性，求最少边数路径，比较道路关闭前后的结果。</p></div></div><p class=\"d21-task-note\"><strong>知识入口：</strong>图、队列、广度优先搜索（BFS）。</p><p class=\"d21-task-note\"><strong>模型边界：</strong>最少边数不等于实际最短距离。</p>",
     section="practice", role="content", goal="认识无权图搜索的任务与边界", activity="学生说明顶点、边可能表示什么")
 
 COURSE.add("practice-c", "题目 C｜校园服务请求与等待时间分析",
@@ -115,7 +115,7 @@ COURSE.add("practice-c", "题目 C｜校园服务请求与等待时间分析",
     section="practice", role="content", goal="认识请求、事件和状态更新的计算任务", activity="讨论模型不考虑哪些现实因素")
 
 COURSE.add("practice-process", "怎样完整地经历一次计算实践？",
-    "<div class=\"d21-flow\" role=\"group\" aria-label=\"完整计算实践路径\"><div class=\"d21-flow-node\"><span>1</span><strong>问题理解</strong></div><div class=\"d21-flow-node\"><span>2</span><strong>对象与表示</strong></div><div class=\"d21-flow-node\"><span>3</span><strong>算法设计</strong></div><div class=\"d21-flow-node\"><span>4</span><strong>C11 程序</strong></div><div class=\"d21-flow-node\"><span>5</span><strong>预测与验证</strong></div><div class=\"d21-flow-node\"><span>6</span><strong>结果与反思</strong></div></div><p>可以借助人工智能（Artificial Intelligence, AI）、教材和同学交流；先自己尝试，实际运行、核对并解释。</p><p class=\"small\">下一讲将使用独立教学案例示范从计算问题到可验证程序。</p>",
+    "<div class=\"d21-flow\" role=\"group\" aria-label=\"完整计算实践路径\"><div class=\"d21-flow-node\"><span>1</span><strong>问题理解</strong></div><div class=\"d21-flow-node\"><span>2</span><strong>对象与表示</strong></div><div class=\"d21-flow-node\"><span>3</span><strong>算法设计</strong></div><div class=\"d21-flow-node\"><span>4</span><strong>C11 程序</strong></div><div class=\"d21-flow-node\"><span>5</span><strong>预测与验证</strong></div><div class=\"d21-flow-node\"><span>6</span><strong>结果与反思</strong></div></div><p>可以借助人工智能（Artificial Intelligence, AI）和教材，也可以与同学交流。</p><p>先独立尝试，再实际运行、核对并解释。</p><p class=\"small\">下一讲将使用独立教学案例示范从计算问题到可验证程序。</p>",
     section="practice", role="content", goal="建立完整实践路径与独立判断责任", activity="教师说明后续学习如何支持自主推进")
 
 COURSE.add("practice-reflection", "三个题目不同，怎样判断自己的学习有了进展？",
