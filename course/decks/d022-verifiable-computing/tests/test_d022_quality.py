@@ -37,9 +37,13 @@ class OccupancyTests(unittest.TestCase):
         frames = re.findall(r'data-group-time="(\d+)" data-phase="check" data-count="(\d+)"', doc)
         self.assertEqual(frames, [('0','1'),('5','2'),('15','2'),('20','2'),('25','1'),('30','0')])
         self.assertEqual(len(re.findall(r'data-phase="predict"', doc)), 6)
-        for func in ['count_at','build_events','sort_events','scan_events']:
+        for func in ['count_at','build_events','sort_events']:
             snippet = re.search(r'static [^\n]+ '+func+r'\([^\n]*\n(?:.*\n)*?}', c).group(0)
             self.assertIn(snippet, unescape(doc))
+        parts = re.findall(r'<pre data-code-part="scan-[12]"><code>(.*?)</code></pre>',doc,re.S)
+        self.assertEqual(len(parts),2)
+        snippet = re.search(r'static [^\n]+ scan_events\([^\n]*\n(?:.*\n)*?}', c).group(0)
+        self.assertEqual('\n'.join(unescape(part) for part in parts),snippet)
         self.assertIn('第 7 章选择题（2）；第 8 章选择题（1）（12）（13）',doc)
         self.assertNotIn('t<e_i',doc)
 

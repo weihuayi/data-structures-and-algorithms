@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
       - name: Verify official build and semantic regressions
         run: |
           python3 tools/deck/build.py D022
@@ -34,6 +36,19 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
       - name: Inspect all D022 pages and supported interactions
         run: python3 tools/deck/check.py D022 --screenshots all --output /tmp/d022-quality
+      - name: Scoped course verification
+        if: always()
+        env:
+          DECK_BASE_SHA: ${{ github.event.pull_request.base.sha || 'cc77423ec40e4c86c0db5d77303cc78a830b6107' }}
+        run: python3 tools/deck/verify.py --base "$DECK_BASE_SHA" --screenshots all --output /tmp/d022-scoped
+      - name: Preserve scoped verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: d022-scoped-evidence
+          path: /tmp/d022-scoped
+          if-no-files-found: warn
+          retention-days: 14
       - name: Preserve raw browser reports and screenshots
         if: always()
         uses: actions/upload-artifact@v7.0.2
