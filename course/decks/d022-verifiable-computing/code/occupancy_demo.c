@@ -79,7 +79,8 @@ static void sort_events(Event events[], int m)
     }
 }
 
-static Profile scan_events(const Event events[], int m, int duration)
+static Profile scan_events(
+    const Event events[], int m, int duration)
 {
     Profile p = {0};
     int left = 0, count = 0, i = 0;
@@ -87,14 +88,16 @@ static Profile scan_events(const Event events[], int m, int duration)
         int t = events[i].time;
         append_segment(&p, left, t, count);
         int delta = 0;
-        while (i < m && events[i].time == t) {
+        while (i < m &&
+               events[i].time == t) {
             delta += events[i].delta;
             ++i;
         }
         count += delta;
         left = t;
     }
-    append_segment(&p, left, duration, count);
+    append_segment(&p, left, duration,
+                   count);
     return p;
 }
 

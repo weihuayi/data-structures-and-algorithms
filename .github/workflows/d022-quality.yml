@@ -36,6 +36,15 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
       - name: Inspect all D022 pages and supported interactions
         run: python3 tools/deck/check.py D022 --screenshots all --output /tmp/d022-quality
+      - name: Preserve raw browser reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: d022-quality-evidence
+          path: /tmp/d022-quality
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Scoped course verification
         if: always()
         env:
@@ -49,11 +58,15 @@ jobs:
           path: /tmp/d022-scoped
           if-no-files-found: warn
           retention-days: 14
-      - name: Preserve raw browser reports and screenshots
+
+      - name: Preserve exact reviewed content snapshot
+        if: always()
+        run: git archive --format=tar.gz -o /tmp/d022-source-snapshot.tar.gz HEAD AGENTS.md course tools/deck docs/design .github
+      - name: Upload source snapshot for independent review binding
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: d022-quality-evidence
-          path: /tmp/d022-quality
-          if-no-files-found: warn
+          name: d022-source-snapshot
+          path: /tmp/d022-source-snapshot.tar.gz
+          if-no-files-found: error
           retention-days: 14

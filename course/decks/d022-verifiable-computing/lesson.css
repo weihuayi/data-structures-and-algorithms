@@ -75,3 +75,14 @@
  .deck [data-page-id="segments-code"] .d22-code-split pre{font-size:19px;line-height:1.28}
 }
 @media(max-width:900px){.deck .d22-code-split{grid-template-columns:1fr}.deck .d22-ordered,.deck .d22-cycle{grid-template-columns:repeat(2,minmax(0,1fr))}.deck .d22-ordered>li::after{display:none}}
+
+/* T6 R2: compact repeated array heading and table spacing; no font shrink. */
+.deck [data-page-id="program-structure"] .d22-ordered>li:nth-child(3)::after{display:none}
+.deck [data-page-id="segments-code"] .d22-code-split pre{white-space:pre;overflow-wrap:normal}
+@media(max-height:760px) and (min-width:901px){
+ .deck [data-page-id="build-events"] h2{margin-bottom:12px}
+ .deck [data-page-id="build-events"] th,.deck [data-page-id="build-events"] td{padding:6px 10px}
+ .deck [data-page-id="build-events"] h3{margin:6px 0}
+ .deck [data-page-id="build-events"] .d22-events{gap:6px;margin:4px 0}
+}
+@media(max-width:900px){.deck [data-page-id="segments-code"] .d22-code-split pre{white-space:pre-wrap;overflow-wrap:anywhere}}
