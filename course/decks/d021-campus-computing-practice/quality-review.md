@@ -80,3 +80,5 @@ python3 tools/deck/verify.py --base origin/main --output /tmp/d021-full-review
 本次质量目标：Q1 开放讨论仍先于项目展示；Q2 保留已确认的第 4、9 页及期末任务；Q3 三个专题清楚区分现实对象、计算任务和证据，不代做正式题；Q4 术语完整，案例与页内接续准确；Q5 公私边界明确；Q6 正式构建、35 页稳定 ID、Storyboard、大纲与派生表一致；Q7 两尺寸全页及受支持操作检查、变更页面实际视觉审阅；Q8 原有参考程序、作业、工具回归及历史失败单列。检查结果须绑定本次提交，不复用此前通过结论。
 
 新增三页在 research-connection 后，更新 campus-space、traffic、service-wait、campus-relations、research-connection、representation-recall、mechanism-recall；不改变 D022 定位、正式作业、评分及其他课件。新增共用[教学案例导航](../../campus-practice-teaching.md)，不建立新的题面主源。
+
+初始提交 `86d608d30b700becc6a7bedebe4e2367cc351100` 专项 CI 失败：原 32 页断言未随新增三页更新。修复断言后提交 `4d046a2c650618cbccfe630d48d608a2f02d54f0` 的[专项 CI](https://github.com/weihuayi/data-structures-and-algorithms/actions/runs/46318416731) 实际通过，正式构建 35 页且无派生差异，212 项静态、59 项上下文、448 项浏览器检查通过。实际下载 [原始报告及截图](https://github.com/weihuayi/data-structures-and-algorithms/actions/runs/46318416731/artifacts/15333296323)；两尺寸 24 张关联页截图审阅（2、10、11、12、14–18、26、27、35），发现第 10、14 页短尾行及第 17 页实测边界可改善。已分段、精简并明确实测对照待验证，未缩字号。最终须重跑正式构建、全页检查及关联截图复查；不将上轮结果冒充最终结果。
