@@ -238,8 +238,95 @@ async function run(config) {
           if (reviewOnly) await capture(false,true);
           if (config.scope === 'default-pages') continue;
           if (!reviewOnly) {
-          const unsupported = await slide.evaluate(el => [...el.querySelectorAll('button,select,input,[data-pair],[data-map],[data-maze],[data-mem],[data-link],[data-stack],[data-queue],[data-recur],[data-hanoi],[data-match]')].filter(n => !n.closest('[data-tree-player]')).map(n => n.tagName + ':' + [...n.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name).join(',')));
+          const unsupported = await slide.evaluate(el => [...el.querySelectorAll('button,select,input,[data-pair],[data-map],[data-maze],[data-mem],[data-link],[data-stack],[data-queue],[data-recur],[data-hanoi],[data-match]')].filter(n => {
+            if (n.closest('[data-tree-player]')) return false;
+            const target = document.getElementById(n.getAttribute('popovertarget'));
+            const action = n.getAttribute('popovertargetaction');
+            return !(n.tagName === 'BUTTON' && target?.hasAttribute('data-knowledge-popup') &&
+              el.contains(target) && ((action === 'show' && !n.closest('[data-knowledge-popup]')) ||
+              (action === 'hide' && target.contains(n))));
+          }).map(n => n.tagName + ':' + [...n.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name).join(',')));
           if (unsupported.length) report.checks.push({...location, check: 'interaction-coverage', status: 'uncovered', detail: [...new Set(unsupported)].join(', ')});
+
+          // Native short knowledge popups are a distinct, explicitly checked pattern.
+          const knowledgePopups = slide.locator('[data-knowledge-popup]');
+          for (let k = 0; k < await knowledgePopups.count(); k++) {
+            const panel = knowledgePopups.nth(k);
+            const id = await panel.getAttribute('id');
+            location.state = 'knowledge-popup-' + (k + 1);
+            if (!id || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(id)) {
+              add('knowledge-popup-contract', false, 'Popup requires a safe unique id');
+              continue;
+            }
+            const open = slide.locator('button[popovertarget="' + id + '"][popovertargetaction="show"]');
+            const close = panel.locator('button[popovertarget="' + id + '"][popovertargetaction="hide"]');
+            const contract = await panel.getAttribute('popover') === 'auto' &&
+              await panel.getAttribute('role') === 'dialog' &&
+              await panel.evaluate(el => {
+                const label = document.getElementById(el.getAttribute('aria-labelledby'));
+                return document.querySelectorAll('[id="'+el.id+'"]').length === 1 &&
+                  Boolean(label && el.contains(label) && label.textContent.trim()) &&
+                  Boolean(el.querySelector('p')?.textContent.trim());
+              }) && await open.count() === 1 && await close.count() === 1 &&
+              await open.isVisible() && await open.evaluate(el => !el.closest('[data-knowledge-popup]'));
+            add('knowledge-popup-contract', contract, id);
+            if (!contract) continue;
+            const isOpen = () => panel.evaluate(el => el.matches(':popover-open'));
+            const mainGeometry = () => slide.evaluate(el => {
+              const main = el.closest('main');
+              return [main.scrollWidth,main.scrollHeight,main.scrollLeft,main.scrollTop,
+                ...[...el.querySelectorAll('table,h2')].flatMap(n => {
+                  const b=n.getBoundingClientRect();return [b.x,b.y,b.width,b.height];
+                })];
+            });
+            const sameGeometry = (a,b) => a.length === b.length && a.every((v,j)=>Math.abs(v-b[j])<=1);
+            const baseline = await mainGeometry();
+            add('knowledge-popup-initial', !await isOpen() && !await panel.isVisible(), id);
+            await open.click();
+            add('knowledge-popup-open', await isOpen() && await panel.isVisible(), id);
+            add('knowledge-popup-exclusive', await slide.locator('[data-knowledge-popup]:popover-open').count() === 1, id);
+            const fit = await panel.evaluate(el => {
+              const b=el.getBoundingClientRect();
+              return b.width>0 && b.height>0 && b.left>=0 && b.top>=0 &&
+                b.right<=innerWidth+1 && b.bottom<=innerHeight+1 &&
+                el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1 &&
+                [...el.querySelectorAll('h3,p,button')].every(n=>{
+                  const r=n.getBoundingClientRect(),s=getComputedStyle(n);
+                  return r.width>0 && r.height>0 && s.visibility==='visible' &&
+                    r.left>=b.left && r.right<=b.right+1 && r.top>=b.top && r.bottom<=b.bottom+1 &&
+                    (()=>{const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return hit && n.contains(hit)})()
+                });
+            });
+            add('knowledge-popup-fit', fit, 'Short popup content and close control fit viewport');
+            add('knowledge-popup-main-stable', sameGeometry(baseline,await mainGeometry()), 'No table or page reflow');
+            await layout();
+            if (!await isOpen()) { add('knowledge-popup-close',false,'Popup did not open');continue; }
+            await close.click();
+            const restored = () => open.evaluate(el => document.activeElement===el);
+            add('knowledge-popup-close', !await isOpen() && await restored(), 'Close restores trigger focus');
+            await open.press('Enter');
+            add('knowledge-popup-keyboard-open', await isOpen(), 'Enter opens');
+            await page.keyboard.press('Escape');
+            add('knowledge-popup-escape', !await isOpen() && await restored(), 'Escape restores trigger focus');
+            await open.click();
+            await page.mouse.click(1,1);
+            add('knowledge-popup-light-dismiss', !await isOpen(), 'Outside click dismisses');
+            await open.click();
+            await page.emulateMedia({media:'print'});
+            add('knowledge-popup-print', !await panel.isVisible(), 'Supplement is hidden in print');
+            await page.emulateMedia({media:'screen'});
+            if (await isOpen()) await close.click();
+            if (count > 1) {
+              await open.click();
+              await page.locator('#slide-select').selectOption(String(i+1<count?i+1:i-1));
+              await page.locator('#slide-select').selectOption(String(i));
+              add('knowledge-popup-navigation', !await isOpen(), 'Returning to slide does not revive stale popup');
+              if (await isOpen()) await panel.evaluate(el=>el.hidePopover());
+            }
+            add('knowledge-popup-return-stable', sameGeometry(baseline,await mainGeometry()), 'Same page and table after dismissal');
+            await taskInputs(slide);
+            await layout();
+          }
           const players = slide.locator('[data-tree-player]');
           for (let p = 0; p < await players.count(); p++) {
             const player = players.nth(p);
