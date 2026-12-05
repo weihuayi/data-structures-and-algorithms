@@ -17,6 +17,7 @@ function fixture(body, after = '') {
 }
 const player = `<div class="tree-player" data-tree-player><div class="toolbar"><button data-step="prev">Back</button><button data-step="next">Forward</button><button data-step="reset">Reset</button><span class="tree-step"></span></div><div class="tree-step-panel">One</div><div class="tree-step-panel" hidden>Two</div><div class="tree-step-panel" hidden>Three</div></div>`;
 const task = `<link rel="stylesheet" href="${asset('components.css')}"><div class="course-workspace" data-course-component="task-workspace"><div data-task-input>Required input</div><div class="course-task"><div class="course-prompt" data-task-prompt>Predict</div><details class="course-answer" data-task-answer><summary>Answer</summary><div>Result</div></details></div></div>`;
+const support = '<style>@media print{details[data-knowledge-support]>:not(summary){display:none!important}}</style><p data-required-context="premise">Premise stays visible</p><details data-knowledge-support="derivation"><summary data-required-context="trigger">Derivation</summary><div>'+Array.from({length:14},(_,i)=>`<p>Step ${i+1}</p>`).join('')+'</div></details>';
 const outline = `<ol class="course-outline" data-course-component="outline"><li data-section-id="one"><span class="course-outline-number">01</span><div class="course-outline-topic"><strong>主题</strong><p>核心问题？</p></div><span class="course-outline-pages">2–3 页</span></li></ol>`;
 test('header comparison preserves symbols, punctuation and word boundaries', () => {
   assert.equal(headerKey('第１节 · 任务'),headerKey('第1节：任务'));
@@ -47,6 +48,12 @@ test('browser checker distinguishes good pages, failures and uncovered interacti
       ['clipped-context', fixture(task.replace('Required input', '<div style="height:15px;overflow:hidden"><p data-required-context="condition">Required condition</p></div>')), 'fail', 'review-context-reachable'],
       ['covered-context', fixture(task.replace('Required input', '<div style="position:relative"><p data-required-context="condition">Required condition</p><div style="position:absolute;inset:0;background:white;z-index:2"></div></div>')), 'fail', 'review-context-reachable'],
       ['review-scroll', fixture(task.replace('<div>Result</div>', '<div>'+Array.from({length:14},(_,i)=>`<p>Reason ${i+1}</p>`).join('')+'</div>')), 'pass', null],
+      ['knowledge-support-scroll', fixture(support), 'pass', null],
+      ['knowledge-support-hidden-premise', fixture(support+'<style>.slide:has(details[open]) [data-required-context="premise"]{display:none}</style>'), 'fail', 'review-context-visible'],
+      ['knowledge-support-clipped', fixture(support.replace('<div>','<div style="height:20px;overflow:hidden">')), 'fail', 'review-context-reachable'],
+      ['knowledge-support-print', fixture(support.replace('display:none!important','display:block!important')), 'fail', 'knowledge-support-print'],
+      ['knowledge-support-default-overflow', fixture(support+'<div style="height:1500px">Tall</div>'), 'fail', 'projection-layout'],
+      ['knowledge-support-unrelated-growth', fixture(support+'<div class="unrelated">Other</div><style>.slide:has(details[open]) .unrelated{height:1500px}</style>'), 'fail', 'review-scroll-boundary'],
       ['anonymous-scroll', fixture('<details><summary>Unclassified</summary><div style="height:1500px">Tall</div></details>'), 'fail', 'projection-layout'],
       ['closed-task-overflow', fixture(task.replace('Required input', '<div style="height:1500px">Tall</div>')), 'fail', 'projection-layout'],
       ['unrelated-open-overflow', fixture(task+'<div class="unrelated">Other content</div><style>.slide:has(details[open]) .unrelated{height:1500px}</style>'), 'fail', 'review-scroll-boundary'],

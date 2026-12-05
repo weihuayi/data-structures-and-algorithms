@@ -1,6 +1,6 @@
 /* Known review workspaces; no blanket slide-level overflow exemption. */
-const AREAS = '[data-course-component="task-workspace"],.answer-workspace,.tree-swap';
-const OPEN = '[data-task-answer][open],.answer-workspace details:not(.teacher-note)[open],.tree-swap details:not(.teacher-note)[open]';
+const AREAS = '[data-course-component="task-workspace"],.answer-workspace,.tree-swap,details[data-knowledge-support]';
+const OPEN = '[data-task-answer][open],.answer-workspace details:not(.teacher-note)[open],.tree-swap details:not(.teacher-note)[open],details[data-knowledge-support][open]';
 
 // Runs in the browser. Mark exceptional required subunits with
 // data-required-context; ordinary semantic blocks are checked automatically.
@@ -12,7 +12,7 @@ function inspect(slide, {print = false} = {}) {
     '.tree-layout:has(>.tree-explain .tree-swap)>:first-child,' +
     '.tree-explain:has(.tree-swap)>p')];
   if (!print) for (const detail of slide.querySelectorAll(
-    '[data-task-answer][open],.answer-workspace details:not(.teacher-note)[open],.tree-swap details:not(.teacher-note)[open]'))
+    '[data-task-answer][open],.answer-workspace details:not(.teacher-note)[open],.tree-swap details:not(.teacher-note)[open],details[data-knowledge-support][open]'))
     roots.push(...[...detail.children].filter(n => n.tagName !== 'SUMMARY'));
   const units = new Set();
   for (const root of roots) {
@@ -82,7 +82,7 @@ function inspect(slide, {print = false} = {}) {
 // Ignore position changes caused by the expanded answer pushing later material
 // down. Unrelated blocks may not grow merely because an answer is open.
 function outsideSizes(slide) {
-  const areas = '[data-course-component="task-workspace"],.answer-workspace,.tree-swap,.teacher-note';
+  const areas = '[data-course-component="task-workspace"],.answer-workspace,.tree-swap,.teacher-note,details[data-knowledge-support]';
   return [...slide.querySelectorAll('div,p,table,figure,pre')].map((n,i) => {
     if (n.closest(areas) || n.querySelector(areas)) return null;
     const r = n.getBoundingClientRect();

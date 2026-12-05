@@ -45,7 +45,8 @@ async function run(config) {
       }
       async function layout(allowVertical = false, initial = false) {
         const reviewOpen = await page.locator('.slide.active').locator(OPEN).count() > 0;
-        const reason = allowVertical ? 'teacher-note' : reviewOpen ? 'answer-review' : '';
+        const supportOpen = await page.locator('.slide.active details[data-knowledge-support][open]').count() > 0;
+        const reason = allowVertical ? 'teacher-note' : supportOpen ? 'knowledge-support' : reviewOpen ? 'answer-review' : '';
         const size = await page.locator('main').evaluate(el => ({x: el.scrollWidth - el.clientWidth, y: el.scrollHeight - el.clientHeight}));
         if (reviewOpen) {
           const outside = await page.locator('.slide.active').evaluate(outsideSizes);
@@ -272,7 +273,7 @@ async function run(config) {
             await reset.click(); await state(0);
           }
           }
-          const disclosures = reviewOnly ? slide.locator('[data-task-answer],.answer-workspace details,.tree-swap details') : slide.locator('details');
+          const disclosures = reviewOnly ? slide.locator('[data-task-answer],.answer-workspace details,.tree-swap details,details[data-knowledge-support]') : slide.locator('details');
           for (let d = 0; d < await disclosures.count(); d++) {
             const detail = disclosures.nth(d), summary = detail.locator(':scope > summary');
             location.state = `disclosure-${d + 1}`;
@@ -280,6 +281,8 @@ async function run(config) {
               report.checks.push({...location, check: 'disclosure-coverage', status: 'uncovered', detail: 'Nested/hidden disclosure requires manual verification'});
               continue;
             }
+            const isSupport = await detail.getAttribute('data-knowledge-support') !== null;
+            if (isSupport) add('knowledge-support-default-closed', await detail.getAttribute('open') === null, 'Support starts closed');
             await summary.click();
             if (reviewOnly) reviewDisclosures++;
             add('disclosure-open', await detail.getAttribute('open') !== null, await summary.innerText());
@@ -287,13 +290,14 @@ async function run(config) {
             await codeContrast(slide);
             const teacher = await detail.evaluate(el => el.classList.contains('teacher-note'));
             const taskAnswer = await detail.getAttribute('data-task-answer') !== null;
+            const knowledgeSupport = await detail.getAttribute('data-knowledge-support') !== null;
             const reviewDetail = await detail.evaluate((el,selector) => Boolean(el.closest(selector)), AREAS);
             await layout(teacher);
             const name = await detail.getAttribute('name');
             if (name) add('disclosure-exclusive', await slide.locator('details[open]').evaluateAll((ns, name) => ns.filter(n => n.getAttribute('name') === name).length, name) === 1, name);
             if (teacher || taskAnswer || reviewDetail) {
               await page.emulateMedia({media: 'print'});
-              add(teacher ? 'teacher-note-print' : 'task-answer-print', await detail.evaluate(el => [...el.children].filter(n => n.tagName !== 'SUMMARY').every(n => getComputedStyle(n).display === 'none')), 'Disclosure content remains hidden in print');
+              add(teacher ? 'teacher-note-print' : knowledgeSupport ? 'knowledge-support-print' : 'task-answer-print', await detail.evaluate(el => [...el.children].filter(n => n.tagName !== 'SUMMARY').every(n => getComputedStyle(n).display === 'none')), 'Disclosure content remains hidden in print');
               if (taskAnswer) {
                 const prompt = detail.locator('..').locator(':scope > [data-task-prompt]');
                 add('task-prompt-print', await prompt.isVisible(), 'Question is restored in print even if the answer was opened');
@@ -304,6 +308,12 @@ async function run(config) {
             await summary.click();
             add('disclosure-close', await detail.getAttribute('open') === null, 'Closed after inspection');
             await taskInputs(slide);
+            if (knowledgeSupport) {
+              await summary.focus(); await summary.press('Enter');
+              add('knowledge-support-keyboard-open', await detail.getAttribute('open') !== null, 'Keyboard opens support');
+              await summary.press('Space');
+              add('knowledge-support-keyboard-close', await detail.getAttribute('open') === null, 'Keyboard closes support');
+            }
           }
           const learner = slide.locator('details:not(.teacher-note)');
           const groups = await learner.evaluateAll(ns => [...new Set(ns.map(n => n.getAttribute('name')).filter(Boolean))]);
