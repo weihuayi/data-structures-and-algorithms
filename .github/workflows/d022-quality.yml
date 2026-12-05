@@ -1,0 +1,75 @@
+name: D022 quality pressure test
+on:
+  pull_request:
+    paths:
+      - 'course/decks/d022-verifiable-computing/**'
+      - 'tools/deck/**'
+      - '.github/workflows/d022-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Verify official build and semantic regressions
+        run: |
+          python3 tools/deck/build.py D022
+          git diff --exit-code -- course/decks/d022-verifiable-computing/index.html course/decks/d022-verifiable-computing/README.md
+          python3 -m unittest discover -s course/decks/d022-verifiable-computing/tests -v
+          python3 tools/deck/check_homework.py
+          python3 tools/deck/check.py D022 --static-only
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tools/deck/package-lock.json
+      - name: Install pinned browser and CJK fonts
+        run: |
+          npm ci --prefix tools/deck --ignore-scripts
+          cd tools/deck
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Inspect all D022 pages and supported interactions
+        run: python3 tools/deck/check.py D022 --screenshots all --output /tmp/d022-quality
+      - name: Check projected code blocks for nested horizontal clipping
+        if: always()
+        run: node course/decks/d022-verifiable-computing/tests/check_code_visibility.cjs /tmp/d022-quality/code-visibility.json
+      - name: Preserve raw browser reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: d022-quality-evidence
+          path: /tmp/d022-quality
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Scoped course verification
+        if: always()
+        env:
+          DECK_BASE_SHA: ${{ github.event.pull_request.base.sha || 'cc77423ec40e4c86c0db5d77303cc78a830b6107' }}
+        run: python3 tools/deck/verify.py --base "$DECK_BASE_SHA" --screenshots all --output /tmp/d022-scoped
+      - name: Preserve scoped verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: d022-scoped-evidence
+          path: /tmp/d022-scoped
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Preserve exact reviewed content snapshot
+        if: always()
+        run: git archive --format=tar.gz -o /tmp/d022-source-snapshot.tar.gz HEAD AGENTS.md course tools/deck docs/design .github
+      - name: Upload source snapshot for independent review binding
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: d022-source-snapshot
+          path: /tmp/d022-source-snapshot.tar.gz
+          if-no-files-found: error
+          retention-days: 14
