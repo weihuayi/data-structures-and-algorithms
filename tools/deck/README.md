@@ -283,3 +283,7 @@ python3 -m unittest discover -s tools/deck/tests -p 'test_homework.py' -v
 ## 专业术语首次引入检查
 
 `terminology.py` 是已登记缩写的单一机械映射（首版 BFS、FIFO、AI）；`check.py` 在 D021 及后续实际课程 Deck 的静态检查中执行。检查页面标题与正文按顺序的默认静态学生文本，忽略代码、属性、脚本、隐藏元素及教师注记；闭合 details 仅检查可见摘要。保留行内标记连续性，不用跨块定义拼接代替完整格式。CSS 复杂可见性、交互动态文本、未知缩写、翻译语义及公式中符号仍需专业审阅。旧课件诊断命令 `python3 tools/deck/terminology.py --diagnose-legacy` 输出逐讲首次出现的位置及结果，非阻断，不自动修改原课件。测试位于 `tests/test_terminology.py`。共享检查器版本与影响分析包含该工具。
+
+## 按需认知支持检查入口（D022 试验）
+
+原生 `details[data-knowledge-support]` 独立于答案及教师注记。关闭态仍检查默认投影；主动展开态允许纵向滚动，但检查横向溢出、支持内容与 `data-required-context` 的可见/可达、无关块尺寸变化、展开/收起、分组独占及打印隐藏正文。仅识别显式标记，不给匿名 details 全页滚动豁免。D022 局部维护表达样式与内容，暂不推广共享作者组件或强制其他课件迁移。故障夹具覆盖缺失前提、裁切、打印泄露、默认溢出、无关块增高。

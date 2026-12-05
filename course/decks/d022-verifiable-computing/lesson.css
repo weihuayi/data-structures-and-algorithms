@@ -86,3 +86,23 @@
  .deck [data-page-id="build-events"] .d22-events{gap:6px;margin:4px 0}
 }
 @media(max-width:900px){.deck [data-page-id="segments-code"] .d22-code-split pre{white-space:pre-wrap;overflow-wrap:anywhere}}
+
+/* D022 pilot: independent learner-facing knowledge support. */
+.deck .d22-main-point{font-size:clamp(22px,1.8vw,28px);line-height:1.38;margin:8px 0}
+.deck .d22-support{margin:5px 0;padding:6px 12px;border:1px solid #c5d9e7;border-radius:5px;background:#f7fafc}
+.deck .d22-support>summary{color:#005a9c;font-size:clamp(20px,1.55vw,25px);line-height:1.35}
+.deck .d22-support>summary:focus-visible{outline:3px solid #d94d16;outline-offset:2px}
+.deck .d22-support-body{padding:6px 8px 8px;border-top:1px solid #c5d9e7;margin-top:7px}
+.deck .d22-support-body p,.deck .d22-support-body li{font-size:clamp(22px,1.7vw,27px);line-height:1.45;margin:8px 0}
+.deck .d22-support-body h3{font-size:clamp(23px,1.8vw,29px);margin:14px 0 4px}
+.deck .d22-support-body pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;margin:8px 0}
+.deck [data-page-id="algorithm-cost"] td,.deck [data-page-id="algorithm-cost"] th{padding:5px 12px}
+.deck [data-page-id="choose-method"] .d22-support>summary{display:grid;grid-template-columns:1.1fr .9fr 1.2fr auto;align-items:center;gap:14px;padding:7px 2px;font-size:clamp(20px,1.65vw,26px)}
+.deck .d22-example-label{font-size:clamp(18px,1.3vw,22px);font-weight:650;border:1px solid #96b5ca;border-radius:4px;padding:3px 7px;white-space:nowrap}
+.deck .d22-example-label::after{content:" ▾"}
+.deck .d22-support[open] .d22-example-label::after{content:" ▴"}
+.deck .d22-event-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.deck .d22-event-pair>div{border:1px solid #c5d9e7;background:#edf4f9;padding:9px 12px;border-radius:5px;font-size:clamp(22px,1.7vw,27px)}
+.deck [data-page-id="false-peak"] .course-prompt p{margin:8px 0;line-height:1.4}
+@media(max-width:760px){.deck [data-page-id="choose-method"] .d22-support>summary{grid-template-columns:1fr 1fr}.deck .d22-event-pair{grid-template-columns:1fr}}
+@media print{.deck details[data-knowledge-support]>:not(summary){display:none!important}}
