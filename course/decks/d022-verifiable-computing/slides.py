@@ -69,26 +69,6 @@ SUPPORT = {
     "四种方法的代价推导",
     "@@DIRECT_COST@@<h3>差分数组</h3><p>初始化 T+1 个位置：\\(\\Theta(T)\\)；每条记录在开始处 +1、结束处 −1，共 2n 次更新：\\(\\Theta(n)\\)；逐时间单位求前缀和并合并输出：\\(\\Theta(T)\\)。合计 \\(\\Theta(n+T)\\)，辅助数组 \\(\\Theta(T)\\)。</p><h3>事件＋插入排序</h3><p>生成 2n 个事件：\\(\\Theta(n)\\)；插入排序最坏 \\(\\Theta((2n)^2)=\\Theta(n^2)\\)；按组扫描、合并与峰值输出：\\(\\Theta(n)\\)。合计最坏 \\(\\Theta(n^2)\\)；事件数组占 \\(\\Theta(n)\\) 辅助空间。</p><h3>事件＋归并排序</h3><p>生成和扫描均为 \\(\\Theta(n)\\)；常规归并排序每层处理线性数量的事件，层数为对数级，代价 \\(\\Theta(n\\log(n+1))\\)。辅助空间由事件数组和归并辅助数组构成，为 \\(\\Theta(n)\\)。</p><p>空记录时事件方法只生成一个全空时段，常数代价。差分数组仍需初始化和遍历。这里分析可扩展算法而非 C11 固定容量数组；不计两两输入检查（最坏平方阶）、额外参考计算、输入和最终输出存储。</p>",
     "d022-cost"
-  ],
-  "example-query": [
-    "<strong>单次时刻查询</strong><span>直接计算</span><span>只需要一个时刻的结果</span><span class=\"d22-example-label\">示例</span>",
-    "<p>例如有 100 条有效记录，只查询第 20 分钟。直接检查 100 条记录即可，无需生成 200 个事件或完整曲线（假定没有已建索引）。</p>",
-    "d022-examples"
-  ],
-  "example-dense": [
-    "<strong>整数时间范围较小</strong><span>差分数组</span><span>时间数组规模可接受</span><span class=\"d22-example-label\">示例</span>",
-    "<p>例如 30 分钟内有 100 条有效记录。直接法检查 3000 次；差分数组长度 31，端点更新 200 次，再初始化、累计和合并。构造规模说明，不是性能实测。</p>",
-    "d022-examples"
-  ],
-  "example-sparse": [
-    "<strong>时间范围长、事件稀疏</strong><span>事件＋高效排序</span><span>事件数远少于时间单位数</span><span class=\"d22-example-label\">示例</span>",
-    "<p>例如观察一周（10080 分钟），只有 20 条有效记录，生成 40 个事件即可。若要分段输出，可避免逐分钟扫描；若要求逐分钟输出，仍需承担相应的输出代价。</p>",
-    "d022-examples"
-  ],
-  "example-teaching": [
-    "<strong>小型教学案例</strong><span>事件＋插入排序</span><span>理解、实现与检查成本低</span><span class=\"d22-example-label\">示例</span>",
-    "<p>例如本讲 4 条记录只生成 8 个事件，插入排序便于纸笔推演和实现。规模变大后需重新评估代价。</p>",
-    "d022-examples"
   ]
 }
 
@@ -98,6 +78,54 @@ def knowledge_support(key, summary, content, group=""):
     return (f'<details class="d22-support" data-knowledge-support="{key}"{name}>'
             f'<summary data-required-context="support-trigger">{summary}</summary>'
             f'<div class="d22-support-body">{content}</div></details>')
+
+
+# One comparison table; each condition independently invokes its own example.
+CHOICE_EXAMPLES = [
+  [
+    "query",
+    "单次时刻查询",
+    "直接计算",
+    "只需要一个时刻的结果",
+    "例如有 100 条有效记录，只查询第 20 分钟。直接检查 100 条记录即可，无需生成 200 个事件或完整曲线（假定没有已建索引）。"
+  ],
+  [
+    "dense",
+    "整数时间范围较小",
+    "差分数组",
+    "时间数组规模可接受",
+    "例如 30 分钟内有 100 条有效记录。直接法检查 3000 次；差分数组长度 31，端点更新 200 次，再初始化、累计和合并。"
+  ],
+  [
+    "sparse",
+    "时间范围长、事件稀疏",
+    "事件＋高效排序",
+    "事件数远少于时间单位数",
+    "例如观察一周（10080 分钟），只有 20 条有效记录，生成 40 个事件即可。若要分段输出，可避免逐分钟扫描；若要求逐分钟输出，仍需承担相应的输出代价。"
+  ],
+  [
+    "teaching",
+    "小型教学案例",
+    "事件＋插入排序",
+    "理解、实现与检查成本低",
+    "例如本讲 4 条记录只生成 8 个事件，插入排序便于纸笔推演和实现。规模变大后需重新评估代价。"
+  ]
+]
+
+def algorithm_choice_table():
+    rows, popups = [], []
+    for key, condition, method, reason, example in CHOICE_EXAMPLES:
+        pid = f"d022-example-{key}"
+        rows.append(f'<tr><td><button type="button" class="d22-condition" popovertarget="{pid}" '
+                    f'popovertargetaction="show" aria-haspopup="dialog">{condition}</button></td>'
+                    f'<td>{method}</td><td>{reason}</td></tr>')
+        popups.append(f'<div id="{pid}" class="d22-example-popup" popover="auto" '
+                      f'data-knowledge-popup="{key}" role="dialog" aria-labelledby="{pid}-title">'
+                      f'<div class="d22-popup-heading"><h3 id="{pid}-title">示例：{condition}</h3>'
+                      f'<button type="button" popovertarget="{pid}" popovertargetaction="hide" autofocus>关闭</button></div>'
+                      f'<p>{example}</p></div>')
+    return ("<p class=\"d22-note\">先看计算目标、记录数、时间范围和输出表示。点击带下划线的计算条件，查看对应示例。</p><table class=\"d22-choice-table\" data-required-context=\"method-comparison\"><thead><tr><th scope=\"col\">计算条件</th><th scope=\"col\">建议方法</th><th scope=\"col\">选择理由</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
+            + "".join(popups) + "<p class=\"d22-main-point\" data-required-context><strong>不存在脱离模型、数据规模和计算任务的最好算法。</strong> 示例仅说明规模和机制，不是运行时间测量。</p><script src=\"lesson.js\" defer></script>")
 
 PAGES = [
     ["cover","从计算问题到可验证程序","<link rel=\"stylesheet\" href=\"lesson.css\"><div class=\"d22-cover\"><p class=\"d22-cover-lead\">面对一个具体的计算问题，我们怎样形成可靠的计算方案？</p><div class=\"d22-cover-line\"><strong class=\"d22-cover-label\">核心主线</strong><div class=\"d22-cover-sequence\">理解问题 → 建立模型 → 设计算法 → 实现与验证 → 解释结果</div></div><p class=\"d22-note\">D022 · 数据结构与算法 · 综合复习与计算实践</p></div>","建立本讲完整计算实践的任务","观察、思考与追问","cover","",[],"",[]],
@@ -129,7 +157,7 @@ PAGES = [
     ["false-peak","为什么逐个处理同一时刻的事件可能产生错误峰值？","","用反例区分程序中间计数与有效数学状态","独立思考后展开核对，不提交","exercise","correctness",["错误峰值 3","正确峰值 2"],"",["<div class=\"d22-events d22-record-context\"><span>S0 [0,20)</span><span>S1 [5,15)</span><span>S2 [15,25)</span><span>S3 [20,30)</span></div><p class=\"d22-main-point\">容量 4，观察区间 [0,30)。第 15 分钟前，S0、S1 被占用；此前峰值为 2。</p><div class=\"d22-event-pair\"><div><strong>S2 开始使用</strong> · (15, +1)</div><div><strong>S1 结束使用</strong> · (15, −1)</div></div>","<p>假设按所示顺序逐个处理事件：每更新一次 <code>count</code> 就用它更新 <code>peak</code>。<strong>程序会记录怎样的峰值？它对应有效占用状态吗？</strong></p>","<table><thead><tr><th>状态</th><th>count</th><th>peak</th></tr></thead><tbody><tr><td>此前</td><td>2</td><td>2</td></tr><tr><td>处理 S2 开始</td><td>3</td><td>3</td></tr><tr><td>处理 S1 结束</td><td>2</td><td>3</td></tr></tbody></table><p><strong>错误峰值 3；正确峰值 2。</strong> 按半开区间，第 15 分钟 S1 已结束、S2 已开始，只有 S0、S2 被占用。中间计数 3 不对应任何有效时刻。</p><p>按组累计 +1−1=0 后再更新有效状态，能够正确生成时段和峰值。若只求峰值，结束事件优先处理也可构造正确算法；分组不是唯一方法。</p>"]],
     ["invalid-records","为什么算法正确，也可能得到不合理的结果？","<div class=\"d22-columns\"><div class=\"panel\"><h3>区域容量 2</h3><table><thead><tr><th scope=\"col\">座位</th><th scope=\"col\">使用区间</th></tr></thead><tbody><tr><td>S0</td><td>[0,10)</td></tr><tr><td>S0</td><td>[5,15)</td></tr></tbody></table></div><div class=\"panel\"><h3>第 5 至 10 分钟</h3><p>按区间统计有 2 条有效记录，但只涉及 1 个座位。输入冲突，不能据此认定有两个实际占用座位。</p><p>即使记录数没有超过容量，仍违反同座位区间不重叠的输入契约。</p></div></div><div class=\"quote\">应拒绝输入或在模型外修复数据，不能把记录数直接解释为真实占用数。</div>","区分模型条件违反与算法错误","观察、解释与追问","content","correctness",[],"",[]],
     ["algorithm-cost","三种计算方法的代价来自哪里？","<div data-required-context><table><thead><tr><th scope=\"col\">方法</th><th scope=\"col\">最坏时间代价</th><th scope=\"col\">辅助空间</th></tr></thead><tbody><tr><td>直接计算</td><td>\\(\\Theta(Tn)\\)</td><td>\\(\\Theta(1)\\)</td></tr><tr><td>差分数组</td><td>\\(\\Theta(n+T)\\)</td><td>\\(\\Theta(T)\\)</td></tr><tr><td>事件＋插入排序</td><td>\\(\\Theta(n^2)\\)</td><td>\\(\\Theta(n)\\)</td></tr><tr><td>事件＋归并排序</td><td>\\(\\Theta(n\\log(n+1))\\)</td><td>\\(\\Theta(n)\\)</td></tr></tbody></table><p class=\"d22-main-point\">\\(O\\)：渐近上界；\\(\\Omega\\)：渐近下界；\\(\\Theta\\)：渐近紧界（同时是上界与下界）。</p><p class=\"d22-note\">\\(n\\geq1, T\\geq1\\)。n 为记录数，T 为时间单位数。合法输入、分段输出；不计输入检查、额外参考计算及输入/输出存储。差分与归并为比较方案。</p></div><!--support:symbols--><!--support:derivations-->","比较核心计算代价及成立条件","读表比较；按需回顾符号和推导","content","correctness",[],"",[]],
-    ["choose-method","面对不同的计算条件，应该怎样选择方法？","<p class=\"d22-note\">选择方法时，先看计算目标、记录数、时间范围和输出表示；点击各条件查看构造示例。</p><!--support:example-query--><!--support:example-dense--><!--support:example-sparse--><!--support:example-teaching--><p class=\"d22-main-point\" data-required-context><strong>不存在脱离模型、数据规模和计算任务的最好算法。</strong> 示例仅说明规模和机制，不是运行时间测量。</p>","根据任务、数据规模与输出选择方法","按需展开具体例子并解释选择理由","content","correctness",[],"",[]],
+    ["choose-method","面对不同的计算条件，应该怎样选择方法？","","根据任务、数据规模与输出选择方法","点击条件，在独立小窗查看具体例子","content","correctness",[],"",[]],
     ["part-program","第五部分：C11 实现与计算验证","","将算法映射到程序并实际核对","小节转折","section","program",[],"",[]],
     ["program-structure","完整计算程序由哪些部分组成？","<ol class=\"d22-ordered \"><li><span class=\"d22-ordinal\">01</span><span>使用记录数组<br><code>UsageRecord[]</code></span></li><li><span class=\"d22-ordinal\">02</span><span>输入检查<br><code>validate_records()</code></span></li><li><span class=\"d22-ordinal\">03</span><span>生成事件<br><code>Event[]</code></span></li><li><span class=\"d22-ordinal\">04</span><span>排序并分组扫描<br><code>sort_events() / scan_events()</code></span></li><li><span class=\"d22-ordinal\">05</span><span>规范化时段<br><code>OccupancySegment[]</code></span></li><li><span class=\"d22-ordinal\">06</span><span>峰值与输出<br><code>find_peak()</code></span></li></ol><p>按 01–06 顺序执行。独立参考分支：<code>count_at()</code> → <code>direct_profile()</code>。两种计算结果完整对照。</p><p class=\"d22-note\">程序教学限额：64 条记录、64 个座位、10080 分钟；不是数学模型限制。</p>","理解程序数据流及功能职责","观察、解释与追问","content","program",[],"",[]],
     ["records-to-code","怎样把使用记录转换成事件数组？","<div class=\"d22-full-code\"><pre><code>static void build_events(const UsageRecord records[], int n, Event events[])\n{\n    for (int i = 0; i &lt; n; ++i) {\n        events[2*i] = (Event){records[i].start, +1};\n        events[2*i+1] = (Event){records[i].end, -1};\n    }\n}</code></pre></div><p>输入记录 \\(i\\) 对应事件数组位置 \\(2i,\\;2i+1\\)；至少预留 \\(2n\\) 个元素。</p><p class=\"d22-note\">完整程序先检查记录数量和语义，再生成事件。</p>","把事件转换映射为程序","观察、解释与追问","content","program",[],"",[]],
@@ -153,6 +181,8 @@ for pid, title, body, goal, activity, role, section, withheld, label, task in PA
     elif role == "outline":
         COURSE.outline(pid, title)
     else:
+        if pid == "choose-method":
+            body = algorithm_choice_table()
         for key, spec in SUPPORT.items():
             marker = f"<!--support:{key}-->"
             if marker in body:

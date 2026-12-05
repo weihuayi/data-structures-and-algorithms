@@ -128,7 +128,7 @@ def main(argv=None):
               'viewports': [[1280, 720], [1440, 900]], 'decks': [check_source(p) for p in decks],
               'browser': {'status': 'not-requested' if args.static_only else 'pending'},
               'limits': ['No proof of teaching effectiveness or mathematical correctness.',
-                         'Only data-tree-player has a step-control adapter; other interactions are reported uncovered.',
+                         'data-tree-player and explicitly associated native knowledge-popup controls have adapters; other interactions are reported uncovered.',
                          'Known expanded review workspaces and teacher notes may scroll vertically; default and unclassified states retain viewport checks.',
                          'Page roles and input markers do not prove pedagogical adequacy or absence of answer leakage.',
                          'Default-pages mode excludes all interaction, reading and print checks.',

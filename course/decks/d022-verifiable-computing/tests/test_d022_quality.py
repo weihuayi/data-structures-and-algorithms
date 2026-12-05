@@ -47,5 +47,17 @@ class OccupancyTests(unittest.TestCase):
         self.assertIn('第 7 章选择题（2）；第 8 章选择题（1）（12）（13）',doc)
         self.assertNotIn('t<e_i',doc)
 
+    def test_algorithm_choice_table_and_popups(self):
+        import re
+        doc = (DECK/'index.html').read_text(encoding='utf-8')
+        slide = re.search(r'<section class="slide" id="slide-30"[\s\S]*?</section>',doc).group(0)
+        self.assertIn('<th scope="col">计算条件</th><th scope="col">建议方法</th><th scope="col">选择理由</th>',slide)
+        self.assertEqual(re.findall(r'popovertarget="([^"]+)" popovertargetaction="show"',slide),
+                         ['d022-example-query','d022-example-dense','d022-example-sparse','d022-example-teaching'])
+        for key in ['query','dense','sparse','teaching']:
+            self.assertIn(f'id="d022-example-{key}"',slide)
+            self.assertIn(f'popovertarget="d022-example-{key}" popovertargetaction="hide"',slide)
+        self.assertNotIn('<details',slide)
+
 if __name__ == '__main__':
     unittest.main()
