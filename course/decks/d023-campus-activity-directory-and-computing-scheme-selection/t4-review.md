@@ -28,7 +28,7 @@
 
 ## 待完整仓库验收
 
-本地执行容器无法解析 GitHub 主机，尚未取得完整仓库及公共浏览器资源。`index.html` 由已核验的真实生成器产生，但未在本地以正式课程公共资源完成全部实际操作。未运行完整 `verify.py`、`check_homework.py`、`review.py`；未形成有效的 `ready-for-teacher-review` 记录。未提交远程分支或 PR。T4 是制作候选，不是正式发布。
+**T4 本地制作完成时的状态（历史记录）**：本地执行容器无法解析 GitHub 主机，尚未取得完整仓库及公共浏览器资源。`index.html` 由已核验的真实生成器产生，但未在本地以正式课程公共资源完成全部实际操作。未运行完整 `verify.py`、`check_homework.py`、`review.py`；未形成有效的 `ready-for-teacher-review` 记录。当时尚未提交远程分支或 PR。该描述只对应 T4 本地制作完成时的状态，后续交付见下节。
 
 建议在完整仓库应用补丁，检查 `git diff`，执行：
 
@@ -40,3 +40,12 @@ python3 tools/deck/check_homework.py
 ```
 
 依据实际报告修订问题，再运行 `review.py init/check`；作业阻断项未关闭前不得将课件作为正式发布成果。T5 完成后进入教师正式审阅、试讲和真实教学。
+
+
+## T4 后续交付状态（2026-12-06）
+
+- PR #80（`feat/d023-t4-deck`）已合并至 `main`；合并提交：`f253bee020cd2ea21f3c1cd15452cfc53b0c6283`。临时分支随后删除。
+- 合并后的 Course AI harness checks 通过；Course deck checks（Actions run #354，run ID `47706117938`）失败。
+- 原始验证报告确认：Storyboard 稳定 ID 格式未被识别，导致页面 ID/顺序检查连带失败；D023 第40页未被识别为作业页，`check_homework.py` 报告 `expected one homework page, got 0`。
+- 全课程语义测试中，两项作业测试因同一作业页识别问题失败；R7 视觉比例审计覆盖 34 页、3 个视口，共 102 组检查通过。
+- 以上是 T4 合并后的历史验证结果，不代表 T5 已完成。后续修订与未决事项记录在 [T5.1 修订记录](t5.1-review.md)。

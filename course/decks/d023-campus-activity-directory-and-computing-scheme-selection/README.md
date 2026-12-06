@@ -1,11 +1,11 @@
 # D023｜从校园活动目录到计算方案选择
 
-- **资产状态**：Storyboard v0.3、T3 实施规格及代表性原型已由教师审阅；T3.4 收口，T4 制作候选，待完整仓库验收
+- **资产状态**：T4 制作候选已合并；T5.1 文档与作业契约修订候选，待教师审阅；A 类教材题目与 D022/D023 同周作业负担仍阻断正式发布
 - **设计基线**：已确认 CP1；四部分结构、G1–G4、A01–A09 保持
 - **当前范围**：40 页正式主源、生成物、C11 程序、独立模型测试
 - **Storyboard**：[Storyboard v0.3](storyboard.md)
 - **页面设计规格**：[Implementation Spec v0.1](implementation-spec.md)（教师已确认）
-- **实现入口**：[课件](index.html) · [C11 源码](code/activity_directory_demo.c) · [制作与验收记录](t4-review.md)
+- **实现入口**：[课件](index.html) · [C11 源码](code/activity_directory_demo.c) · [T4 制作记录](t4-review.md) · [T5.1 修订记录](t5.1-review.md)
 
 ## 教学问题
 
@@ -81,5 +81,5 @@ Storyboard 中的 40 个页面 ID 已在 T3 规格中确定为正式实现 ID；
 | 37 | choice-time-range | 如果经常查询某个时间段内的全部活动呢？ | 选择范围查询索引 | 观察、比较与解释 |
 | 38 | choice-next-activity | 如果需要不断获取下一场活动，应该维护什么信息？ | 选择优先级维护机制 | 观察、比较与解释 |
 | 39 | transfer-literature-catalog | 如果管理的是科研文献，应该怎样组织信息？ | 独立迁移至文献目录 | 独立预测、核对与解释 |
-| 40 | summary-and-homework | 从数据组织到计算方案选择 | 归纳核心认识及课后任务 | 观察、比较与解释 |
+| 40 | summary-and-homework | 课后作业：从数据组织到计算方案选择 | 归纳核心认识及课后任务 | 阅读并核对 A/B 作业及提交要求 |
 <!-- page-plan:end -->

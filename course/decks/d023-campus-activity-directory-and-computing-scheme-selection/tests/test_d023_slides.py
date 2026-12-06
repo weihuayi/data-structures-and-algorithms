@@ -21,5 +21,14 @@ class Slides(unittest.TestCase):
             if p['role']=='exercise':
                 self.assertIn('data-task-input',slide[1]);self.assertIn('data-task-prompt',slide[1]);self.assertIn('data-task-answer',slide[1]);self.assertNotRegex(slide[1],r'<details[^>]*\bopen\b')
     def test_publication_blocker(self):
-        self.assertIn('本页不能作为正式布置',mod.SLIDES[39][1]);self.assertIn('code/activity_directory_demo.c',mod.SLIDES[17][1]);self.assertIn('code/activity_directory_demo.c',mod.SLIDES[39][1])
+        from check_homework import is_homework_title, check_page
+        title,body,_=mod.SLIDES[39]
+        self.assertTrue(is_homework_title(title))
+        self.assertIn('<strong>正式作业 A：',body)
+        self.assertIn('<strong>正式作业 B：',body)
+        self.assertIn('href="../../assignments/homework-guide.md"',body)
+        self.assertIn('本页不能作为正式布置',body)
+        self.assertEqual(check_page(DECK,title,body),['D023: no concrete textbook exercise type'])
+        self.assertIn('code/activity_directory_demo.c',mod.SLIDES[17][1])
+        self.assertIn('code/activity_directory_demo.c',body)
 if __name__=='__main__':unittest.main()
