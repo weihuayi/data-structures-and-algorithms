@@ -1,6 +1,6 @@
 # D023｜从校园活动目录到计算方案选择
 
-> **状态**：Storyboard v0.3 已形成，待教师审阅；正式 HTML 与 C11 程序尚未制作。  
+> **状态**：Storyboard v0.3 待教师审阅；T3 正式课件制作已启动，slides.py 与 C11 计算实验初稿已建立，构建和测试待执行。  
 > **课程**：《数据结构与算法》。  
 > **中心问题**：同一批数据，为什么不同的组织方式会产生不同的计算能力和计算代价？  
 > **主线**：数据组织与查找 → 排序与信息利用 → 动态维护与计算机制 → 整体成本与方案选择。
@@ -31,7 +31,9 @@
 ## 主要资产
 
 - [Storyboard v0.3](storyboard.md)：逐页认知职责、关键计算契约、活动与验收接口。
-- 后续正式实现：slides.py 为页面主源，index.html 为生成物，code/activity_index_demo.c 为 C11 示例主源。
+- slides.py：40 页初始页面注册与内容实现，当前为制作初稿，需构建、专业审阅和视觉迭代。
+- code/activity_index_demo.c：记录身份保持的直接插入排序计算实验，计数契约为比较10、后移7、数组写入12；需编译和测试确认。
+- index.html：由课程构建器生成的派生物，尚未生成。
 
 ## 作业边界
 
@@ -40,3 +42,13 @@
 ## 质量状态
 
 Storyboard 设计、专业核验、HTML 制作、工程测试、教师审阅、课堂实施和学生学习证据分别记录，不能相互替代。
+
+## C11 本地验证入口
+
+在本讲目录执行，或将源文件放在自己的本地目录：
+
+```bash
+gcc -std=c11 -Wall -Wextra -Werror -pedantic code/activity_index_demo.c -o activity_index_demo
+./activity_index_demo
+./activity_index_demo --self-test
+```
