@@ -119,23 +119,15 @@ static bool run_self_test(void)
 
 int main(int argc, char **argv)
 {
-    if (argc == 2 && argv[1][0] == '-' && argv[1][1] == '-') {
-        if (argv[1][2] == 's' && argv[1][3] == 'e' &&
-            argv[1][4] == 'l' && argv[1][5] == 'f' &&
-            argv[1][6] == '-' && argv[1][7] == 't' &&
-            argv[1][8] == 'e' && argv[1][9] == 's' &&
-            argv[1][10] == 't' && argv[1][11] == '\0') {
-            if (run_self_test()) {
-                puts("PASS: result E03 E05 E08 E09 E12 E15");
-                puts("PASS: comparisons=10 shifts=7 array_writes=12");
-                puts("PASS: record identities preserved");
-                return 0;
-            }
-            fputs("FAIL: D023 insertion-sort self-test\n", stderr);
-            return 1;
+    if (argc == 2 && strcmp(argv[1], "--self-test") == 0) {
+        if (run_self_test()) {
+            puts("PASS: result E03 E05 E08 E09 E12 E15");
+            puts("PASS: comparisons=10 shifts=7 array_writes=12");
+            puts("PASS: record identities and start_time values preserved");
+            return 0;
         }
-        fputs("usage: activity_index_demo [--self-test]\n", stderr);
-        return 2;
+        fputs("FAIL: D023 insertion-sort self-test\n", stderr);
+        return 1;
     }
     if (argc != 1) {
         fputs("usage: activity_index_demo [--self-test]\n", stderr);
