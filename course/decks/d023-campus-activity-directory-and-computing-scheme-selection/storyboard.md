@@ -323,7 +323,7 @@ K_h=(start_timeqid)
 认知职责：展示顺序查找依次检查记录。输入为原始序列 E08、E15、E03、E09、E05、E12。学生先预测，再逐步核对；找到 E05 需要 5 次关键字比较。
 
 ### 第 13 页｜折半查找轨迹
-**候选 ID：** \`binary-search-trace\`  
+**候选 ID：** `binary-search-trace`  
 **标题：** 先建立编号顺序，能减少多少次比较？
 
 认知职责：在编号有序数组 E03、E05、E08、E09、E12、E15 上查找 E05。与 D016 一致，采用闭区间 \([low,high]\)，中点 \(mid=low+\lfloor(high-low)/2\rfloor\)。初始中点为 E08，随后依次比较 E03、E05，共 3 次比较。学生先预测中点和区间更新，再展开轨迹。
@@ -395,7 +395,7 @@ gcc -std=c11 -Wall -Wextra -Werror -pedantic \
 学生逐项独立核对，不只检查总和。强调汇总数相同不能证明组成轨迹正确。
 
 ### 第 20 页｜ASL 与排序盈亏
-**候选 ID：** \`asl-and-break-even\`  
+**候选 ID：** `asl-and-break-even`  
 **标题：** 平均查找代价与排序收益，怎样放在一起分析？
 
 认知职责：回收 D016 成功平均查找长度（Average Search Length，ASL）。若六个成功查询目标等概率，则：
