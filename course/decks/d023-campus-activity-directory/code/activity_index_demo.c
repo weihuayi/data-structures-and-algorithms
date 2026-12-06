@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 
 typedef struct {
     int id;          /* immutable record identity */
@@ -99,9 +100,13 @@ static bool run_self_test(void)
 
     insertion_sort_by_id(data, n, &c);
 
-    const int expected_ids[] = {3, 5, 8, 9, 12, 15};
+    const Activity expected[] = {
+        {3, 10 * 60 + 30}, {5, 14 * 60}, {8, 9 * 60},
+        {9, 16 * 60}, {12, 13 * 60}, {15, 13 * 60}
+    };
     for (size_t i = 0; i < n; ++i) {
-        if (data[i].id != expected_ids[i]) {
+        if (data[i].id != expected[i].id ||
+            data[i].start_time != expected[i].start_time) {
             return false;
         }
     }
