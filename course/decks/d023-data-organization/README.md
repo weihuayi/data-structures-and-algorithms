@@ -74,7 +74,7 @@
 
 ## 六、课程接口
 
-- [D016 查找与 ASL](../d016-search-order-and-asl/README.md)：回收查找契约、折半查找及成功/失败 ASL。
+- [D016 查找与 ASL](../d016-search-order-and-asl/README.md)：回收闭区间折半查找契约及成功/失败 ASL。
 - [D017 BST 与 AVL](../d017-bst-avl/README.md)：回收顺序性质、高度平衡和旋转。
 - [D018 散列](../d018-hashing/README.md)：回收映射、线性探查和墓碑。
 - [D019 插入与交换排序](../d019-insertion-and-exchange/README.md)：回收排序契约、直接插入和记录身份。
