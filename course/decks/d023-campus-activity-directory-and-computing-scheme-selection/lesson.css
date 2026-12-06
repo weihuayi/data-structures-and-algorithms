@@ -1,0 +1,38 @@
+/* D023 only. The shared deck owns navigation and page frames. */
+.d23-lesson {
+  font-size: 22px;
+  p {font-size:23px;line-height:1.42;margin:8px 0}
+  h3 {font-size:23px;line-height:1.3;margin:0 0 8px;color:var(--blue)}
+  .lead {font-size:clamp(28px,3.1vw,45px);line-height:1.5}
+  .intro {font-size:21px;margin:0 0 8px}
+  .meta {font-size:17px;color:var(--muted);line-height:1.4}
+  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}.card{padding:12px 15px;border:1px solid var(--line);border-radius:7px;background:#f9fbfd;min-width:0}.card p{font-size:21px}.card .meta{font-size:17px}.callout{font-size:20px;line-height:1.45;background:#eef5fb;border-left:4px solid var(--blue);padding:9px 14px;margin:9px 0}.comparison{display:grid;grid-template-columns:1.12fr 1fr;gap:14px;align-items:stretch}.comparison>div:last-child{display:grid;gap:8px;grid-template-rows:auto 1fr}.comparison .card{padding:9px 10px}.comparison h3{font-size:20px;margin-bottom:5px}.comparison table th,.comparison table td{font-size:21px;line-height:1.2;padding:4px 6px;white-space:normal}.comparison table th{font-size:19px}.comparison .matrix td:first-child{font-weight:650}.comparison .matrix td:nth-child(2),.comparison .matrix td:nth-child(3){font-variant-numeric:tabular-nums}.dual{background:#eaf4fb;border-color:#b4cde0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair>div{display:flex;flex-direction:column;gap:2px}.pair small,.pair span{font-size:15px;color:var(--muted)}.pair b{font-size:21px}.cover,.section-intro{padding:50px 0;max-width:1020px}.coverline{border-left:5px solid var(--blue);background:var(--wash);padding:16px 22px;margin:28px 0}.coverline b{font-size:20px;color:var(--blue)}.coverline p{font-size:26px}.outline{display:grid;gap:9px}.outline>div{display:grid;grid-template-columns:64px 1fr 88px;align-items:center;background:#f6f9fc;padding:12px 18px;border:1px solid var(--line);border-radius:6px}.outline span{font-size:34px;color:var(--blue);font-weight:700}.outline b{font-size:25px}.outline p{font-size:21px;margin:2px 0}.outline small{color:var(--muted);text-align:right;font-size:18px}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px 10px;font-size:21px;line-height:1.4;vertical-align:top}th{color:var(--blue);font-weight:650;font-size:19px;background:#eef4f9}tbody tr:last-child td{border-bottom:none}details{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:#fff}summary{font-size:19px;font-weight:650;cursor:pointer;color:var(--blue)}.solution{padding-top:10px}.prompt{padding:8px 12px;margin-top:12px;border-left:4px solid var(--accent);background:#fff5ed}.prompt p{margin:0}.seq{display:grid;grid-template-columns:repeat(var(--count,6),minmax(0,1fr));gap:6px;margin:10px 0}.seq>div{border:1px solid #b6c8d7;border-radius:5px;text-align:center;background:#f7fafc;padding:6px 3px;min-width:0}.seq b,.seq span,.seq small{display:block}.seq b{font-size:23px}.seq span{font-size:17px}.seq small{font-size:15px;color:var(--muted)}.card .seq b{font-size:18px}.card .seq span{font-size:15px}pre{margin:8px 0;background:#142840;color:#f0f6ff;padding:12px;border-radius:6px;font:19px/1.37 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.tree{width:100%;height:225px}.tree line{stroke:#8298ad;stroke-width:2}.tree rect{fill:#f1f6fa;stroke:#7594af;stroke-width:1.5}.tree rect.marked{fill:#fff0df;stroke:#d94d16;stroke-width:2}.tree text{text-anchor:middle;fill:var(--ink)}.nodeid{font-size:18px;font-weight:700}.nodetime{font-size:15px}.architecture{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 18px}.architecture>div{padding:14px;background:#eef5fb;border:1px solid #acc5d8;border-radius:7px;text-align:center;font-size:25px;font-weight:650;flex:1}.architecture small{display:block;font-size:17px;font-weight:400;color:var(--muted)}.architecture .authority{background:#fff4e7;border-color:#e2b58f}.warning{color:#a33b0d;font-weight:650}
+  .course-workspace-stacked {display:block;}
+  .course-workspace-stacked .course-task {margin-top:12px;}
+  .course-prompt {padding:8px 12px;border-left:4px solid var(--accent);background:#fff5ed;}
+  .course-prompt p {margin:0;}
+  .course-answer {margin-top:10px;}
+  .slots {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:10px 0;}
+  .slots>div {border:1px solid var(--line);border-radius:6px;text-align:center;padding:10px 3px;min-width:0;background:#f6f9fc;}
+  .slots small {display:block;color:var(--muted);font-size:17px;}
+  .slots b {font-size:20px;overflow-wrap:anywhere;}
+  .formula {margin:12px 0;text-align:center;font-size:26px;}
+  .tri {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+  .tri .card {padding:10px;}
+  .tri .seq {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .compact td,.compact th {padding:5px 8px;line-height:1.25;}
+  .cover {padding:35px 0;}
+  .tree {max-height:205px;}
+}
+.deck .slide[data-page-id="operation-comparison"] .d23-lesson .meta {margin:6px 0;}
+.deck .slide[data-page-id="operation-comparison"] .d23-lesson .callout {font-size:18px;margin:6px 0;padding:7px 10px;}
+.deck .slide[data-page-id="operation-comparison"] .d23-lesson details {margin-top:6px;}
+@media(max-width:760px){.d23-lesson .cols,.d23-lesson .comparison,.d23-lesson .tri{grid-template-columns:1fr}.d23-lesson .architecture{flex-direction:column}.d23-lesson .seq{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{.d23-lesson details .solution,.d23-lesson details .course-solution{display:none!important}}
+/* D023 dense comparison: reduce repeated container spacing, not table type size. */
+.deck .slide[data-page-id="operation-comparison"] .d23-lesson .comparison .card,
+.slide[data-page-id="operation-comparison"] .d23-lesson .comparison .card {padding:7px 9px;}
+.slide[data-page-id="operation-comparison"] .d23-lesson .comparison .matrix td,
+.slide[data-page-id="operation-comparison"] .d23-lesson .comparison .matrix th {padding-top:3px;padding-bottom:3px;}
+.d23-lesson .pair b .math-svg {font-size:inherit;color:inherit;}
+.d23-lesson .comparison .pair>div>b {font-size:21px;}
