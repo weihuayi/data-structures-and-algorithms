@@ -1,0 +1,98 @@
+name: D023 engineering quality
+on:
+  pull_request:
+    paths:
+      - 'course/decks/d023-campus-activity-directory-and-computing-scheme-selection/**'
+      - 'course/assignments/homework-guide.md'
+      - 'course/AGENTS.md'
+      - 'course/decks/AGENTS.md'
+      - 'AGENTS.md'
+      - 'docs/design/**'
+      - 'tools/deck/**'
+      - '.github/workflows/d023-quality.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'course/decks/d023-campus-activity-directory-and-computing-scheme-selection/**'
+      - 'course/assignments/homework-guide.md'
+      - 'course/AGENTS.md'
+      - 'course/decks/AGENTS.md'
+      - 'AGENTS.md'
+      - 'docs/design/**'
+      - 'tools/deck/**'
+      - '.github/workflows/d023-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  semantic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Bind semantic evidence to checked-out revision
+        run: |
+          mkdir -p /tmp/d023-semantic
+          git rev-parse HEAD > /tmp/d023-semantic/revision.txt
+          git status --porcelain >> /tmp/d023-semantic/revision.txt
+          python3 --version >> /tmp/d023-semantic/revision.txt
+          gcc --version >> /tmp/d023-semantic/revision.txt
+      - name: Run independent models, C11 and slide regressions
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s course/decks/d023-campus-activity-directory-and-computing-scheme-selection/tests -v 2>&1 | tee /tmp/d023-semantic/unittest.log
+      - name: Verify static contract independently
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/deck/check.py D023 --static-only --output /tmp/d023-semantic/static 2>&1 | tee /tmp/d023-semantic/static.log
+      - name: Preserve raw semantic evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: d023-semantic-evidence
+          path: /tmp/d023-semantic
+          if-no-files-found: error
+          retention-days: 14
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Bind browser evidence to checked-out revision
+        run: |
+          mkdir -p /tmp/d023-browser-evidence
+          git rev-parse HEAD > /tmp/d023-browser-evidence/revision.txt
+          git status --porcelain >> /tmp/d023-browser-evidence/revision.txt
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tools/deck/package-lock.json
+      - name: Install pinned Chromium and CJK fonts
+        run: |
+          npm ci --prefix tools/deck --ignore-scripts
+          cd tools/deck
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Check all D023 pages and supported operations
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/deck/check.py D023 --screenshots all --output /tmp/d023-browser-evidence/full 2>&1 | tee /tmp/d023-browser-evidence/check.log
+      - name: Verify D021/D022 visual family and independent support panels
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          node course/decks/d023-campus-activity-directory-and-computing-scheme-selection/tests/check_t53_visual.cjs /tmp/d023-browser-evidence/t53-visual 2>&1 | tee /tmp/d023-browser-evidence/t53-visual.log
+      - name: Preserve raw reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: d023-browser-evidence
+          path: /tmp/d023-browser-evidence
+          if-no-files-found: error
+          retention-days: 14
