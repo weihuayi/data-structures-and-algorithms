@@ -1,4 +1,4 @@
-import unittest,sys,re
+import unittest,sys,re,subprocess,tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[4]/'tools/deck'))
 from build import load_deck,render_document
@@ -20,15 +20,61 @@ class Slides(unittest.TestCase):
         for p,slide in zip(mod.COURSE.pages,mod.SLIDES):
             if p['role']=='exercise':
                 self.assertIn('data-task-input',slide[1]);self.assertIn('data-task-prompt',slide[1]);self.assertIn('data-task-answer',slide[1]);self.assertNotRegex(slide[1],r'<details[^>]*\bopen\b')
-    def test_publication_blocker(self):
-        from check_homework import is_homework_title, check_page
+    def test_storyboard_ids_and_roles(self):
+        story=(DECK/'storyboard.md').read_text(encoding='utf-8')
+        rows=re.findall(r'^\|\s*`([a-z][a-z0-9_-]*)`\s*／\s*(\d+)\s*\|',story,re.M)
+        self.assertEqual(rows,[(key,str(n)) for n,key in enumerate(IDS,1)])
+        self.assertEqual([p['id'] for p in mod.COURSE.pages if p['role']=='exercise'],
+                         [IDS[n-1] for n in (12,13,16,23,26,27,30,39)])
+        self.assertEqual([p['id'] for p in mod.COURSE.pages if p['role']=='section'],
+                         [IDS[n-1] for n in (3,10,22,31)])
+
+    def test_c11_page_contract(self):
+        page=mod.COURSE.pages[17]
+        self.assertEqual(page['id'],'c11-insertion-validation')
+        self.assertEqual(page['role'],'content')
+        for item in ('预测','执行','核对'):
+            self.assertIn(item,page['goal'])
+        body=mod.SLIDES[17][1]
+        # Commands, records and prediction instructions must precede the closed result panel.
+        visible,answer=body.split('<details>',1)
+        for item in ('先预测，再运行，再核对','gcc -std=c11','./d023_demo',
+                     'href="code/activity_directory_demo.c"','E08','E15','E03','E09','E05','E12'):
+            self.assertIn(item,visible)
+        for item in ('11 / 7 / 12','21 / 14','1、3、2、3、3、2'):
+            self.assertIn(item,answer)
+            self.assertNotIn(item,visible)
+        self.assertNotRegex(body,r'<details[^>]*\bopen\b')
+
+    def test_publication_contract(self):
+        from check_homework import is_homework_title, check_page, labels
         title,body,_=mod.SLIDES[39]
-        self.assertTrue(is_homework_title(title))
-        self.assertIn('<strong>正式作业 A：',body)
-        self.assertIn('<strong>正式作业 B：',body)
+        self.assertEqual([i for i,(t,_,_) in enumerate(mod.SLIDES,1) if is_homework_title(t)],[40])
+        self.assertEqual(mod.COURSE.pages[39]['role'],'closing')
+        self.assertEqual(labels(body),{'A','B'})
         self.assertIn('href="../../assignments/homework-guide.md"',body)
-        self.assertIn('本页不能作为正式布置',body)
-        self.assertEqual(check_page(DECK,title,body),['D023: no concrete textbook exercise type'])
+        self.assertTrue((DECK/'../../assignments/homework-guide.md').is_file())
+        for text in ('过程记录','飞书','本地运行','无需 GitHub 推送','预测','实测','解释',
+                     'href="code/activity_directory_demo.c"'):
+            self.assertIn(text,body)
+        errors=check_page(DECK,title,body)
+        # The explicitly pending A assignment may block release without blocking
+        # this engineering suite. The original course release gate is unchanged.
+        if '本页不能作为正式布置' in body and '教材习题（待核定）' in body:
+            self.assertEqual(errors,['D023: no concrete textbook exercise type'])
+        else:
+            self.assertEqual(errors,[])
         self.assertIn('code/activity_directory_demo.c',mod.SLIDES[17][1])
-        self.assertIn('code/activity_directory_demo.c',body)
+
+    def test_discovery_failure_exit(self):
+        # Exercise the same unittest discovery exit convention used by CI.
+        # This is an isolated negative fixture, not a failure of the real deck.
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'test_fault.py'
+            path.write_text('import unittest\nclass Fault(unittest.TestCase):\n    def test_failure(self): self.assertEqual(1, 2)\n',encoding='utf-8')
+            result=subprocess.run([sys.executable,'-m','unittest','discover','-s',d,'-v'],
+                                  capture_output=True,text=True,timeout=10)
+            self.assertEqual(result.returncode,1)
+            self.assertIn('FAILED (failures=1)',result.stderr)
+
 if __name__=='__main__':unittest.main()

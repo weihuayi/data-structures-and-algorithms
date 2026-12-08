@@ -1,11 +1,11 @@
 # D023｜从校园活动目录到计算方案选择
 
-- **资产状态**：T4 制作候选已合并；T5.1 文档与作业契约修订候选，待教师审阅；A 类教材题目与 D022/D023 同周作业负担仍阻断正式发布
+- **资产状态**：T4 制作候选已合并；T5.1 R01–R03 已合并；T5.2 工程测试能力补齐候选；A 类教材题目与 D022/D023 同周作业负担仍阻断正式发布
 - **设计基线**：已确认 CP1；四部分结构、G1–G4、A01–A09 保持
 - **当前范围**：40 页正式主源、生成物、C11 程序、独立模型测试
 - **Storyboard**：[Storyboard v0.3](storyboard.md)
 - **页面设计规格**：[Implementation Spec v0.1](implementation-spec.md)（教师已确认）
-- **实现入口**：[课件](index.html) · [C11 源码](code/activity_directory_demo.c) · [T4 制作记录](t4-review.md) · [T5.1 修订记录](t5.1-review.md)
+- **实现入口**：[课件](index.html) · [C11 源码](code/activity_directory_demo.c) · [T4 制作记录](t4-review.md) · [T5.1 修订记录](t5.1-review.md) · [T5.2 工程验证记录](t5.2-review.md)
 
 ## 教学问题
 
