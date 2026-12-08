@@ -26,6 +26,6 @@ Deck 是为真实课堂组织的一条相对完整的教学叙事。Deck ID 表�
 | D020 | 排序：选择、堆、归并与条件化选择 | [d020-selection-merge-and-synthesis/](d020-selection-merge-and-synthesis/) |
 | D021 | 从校园生活到计算问题（待教师审阅） | [d021-campus-computing-practice/](d021-campus-computing-practice/) |
 | D022 | 从计算问题到可验证程序（T5 制作候选） | [d022-verifiable-computing/](d022-verifiable-computing/) |
-| D023 | 从校园活动目录到计算方案选择（T5.4 AI 综合审阅与 D023 专项验证通过；R04/R05 仍阻断正式交付） | [d023-campus-activity-directory-and-computing-scheme-selection/](d023-campus-activity-directory-and-computing-scheme-selection/) |
+| D023 | 从校园活动目录到计算方案选择（R04 已解决；R05-A 设计预算 66–100 分钟；R05-B 实际耗时待教学反馈；全课程交付验证待复核） | [d023-campus-activity-directory-and-computing-scheme-selection/](d023-campus-activity-directory-and-computing-scheme-selection/) |
 
 当前建议顺序为 D001 → D002 → D003 → D004 → D005 → D006 → D007 → D008 → D009 → D010 → D011 → D012 → D013 → D014 → D015 → D016 → D017 → D018 → D019 → D020 → D021 → D022 → D023。实际某学期的推进位置记录在 `course/offerings/<offering>/`，不通过移动或重命名 Deck 表达。
