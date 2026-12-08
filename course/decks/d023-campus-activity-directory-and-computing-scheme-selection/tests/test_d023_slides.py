@@ -59,14 +59,28 @@ class Slides(unittest.TestCase):
         for text in ('过程记录','飞书','本地运行','无需 GitHub 推送','预测','实测','解释',
                      'href="code/activity_directory_demo.c"'):
             self.assertIn(text,body)
-        errors=check_page(DECK,title,body)
-        # The explicitly pending A assignment may block release without blocking
-        # this engineering suite. The original course release gate is unchanged.
-        if '本页不能作为正式布置' in body and '教材习题（待核定）' in body:
-            self.assertEqual(errors,['D023: no concrete textbook exercise type'])
-        else:
-            self.assertEqual(errors,[])
+        self.assertEqual(check_page(DECK,title,body),[])
+        self.assertNotIn('待核定',body)
+        self.assertNotIn('本页不能作为正式布置',body)
         self.assertIn('code/activity_directory_demo.c',mod.SLIDES[17][1])
+
+    def test_r04_textbook_assignment_and_course_overlap(self):
+        body=mod.SLIDES[39][1]
+        self.assertIn('第 8 章选择题 (14)',body)
+        self.assertIn('教材第 329 页',body)
+        self.assertIn('D020 选做',body)
+        d020=(DECK.parent/'d020-selection-merge-and-synthesis'/'README.md').read_text(encoding='utf-8')
+        self.assertIn('候选选择题 (8)(11)(13)',d020)
+        self.assertIn('选择题 (10)(12)(14)(15)',d020)
+        # Q14 is not in D020's formal A assignment; it remains explicitly optional there.
+
+    def test_r05_workload_budget_and_evidence_boundary(self):
+        spec=(DECK/'implementation-spec.md').read_text(encoding='utf-8')
+        resolution=(DECK/'r04-r05-resolution.md').read_text(encoding='utf-8')
+        self.assertIn('66–100 分钟',spec)
+        self.assertIn('R05-A',resolution)
+        self.assertIn('R05-B',resolution)
+        self.assertIn('不是实际学生耗时证据',resolution)
 
     def test_professional_support_contract(self):
         bodies=[x[1] for x in mod.SLIDES]
