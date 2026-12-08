@@ -37,14 +37,16 @@ class Slides(unittest.TestCase):
             self.assertIn(item,page['goal'])
         body=mod.SLIDES[17][1]
         # Commands, records and prediction instructions must precede the closed result panel.
-        visible,answer=body.split('<details>',1)
-        for item in ('先预测，再运行，再核对','gcc -std=c11','./d023_demo',
+        self.assertEqual(page['activity'],'预测、运行、核对与解释')
+        visible,answer=body.split('<div id="d23-support-c11"',1)
+        for item in ('先预测、再运行、核对与解释','gcc -std=c11','./d023_demo',
                      'href="code/activity_directory_demo.c"','E08','E15','E03','E09','E05','E12'):
             self.assertIn(item,visible)
         for item in ('11 / 7 / 12','21 / 14','1、3、2、3、3、2'):
             self.assertIn(item,answer)
             self.assertNotIn(item,visible)
-        self.assertNotRegex(body,r'<details[^>]*\bopen\b')
+        self.assertIn('popover="auto"',answer)
+        self.assertIn('popovertarget="d23-support-c11"',visible)
 
     def test_publication_contract(self):
         from check_homework import is_homework_title, check_page, labels

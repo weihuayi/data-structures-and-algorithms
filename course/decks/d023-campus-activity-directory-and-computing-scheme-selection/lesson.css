@@ -1,38 +1,112 @@
-/* D023 only. The shared deck owns navigation and page frames. */
-.d23-lesson {
-  font-size: 22px;
-  p {font-size:23px;line-height:1.42;margin:8px 0}
-  h3 {font-size:23px;line-height:1.3;margin:0 0 8px;color:var(--blue)}
-  .lead {font-size:clamp(28px,3.1vw,45px);line-height:1.5}
-  .intro {font-size:21px;margin:0 0 8px}
-  .meta {font-size:17px;color:var(--muted);line-height:1.4}
-  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}.card{padding:12px 15px;border:1px solid var(--line);border-radius:7px;background:#f9fbfd;min-width:0}.card p{font-size:21px}.card .meta{font-size:17px}.callout{font-size:20px;line-height:1.45;background:#eef5fb;border-left:4px solid var(--blue);padding:9px 14px;margin:9px 0}.comparison{display:grid;grid-template-columns:1.12fr 1fr;gap:14px;align-items:stretch}.comparison>div:last-child{display:grid;gap:8px;grid-template-rows:auto 1fr}.comparison .card{padding:9px 10px}.comparison h3{font-size:20px;margin-bottom:5px}.comparison table th,.comparison table td{font-size:21px;line-height:1.2;padding:4px 6px;white-space:normal}.comparison table th{font-size:19px}.comparison .matrix td:first-child{font-weight:650}.comparison .matrix td:nth-child(2),.comparison .matrix td:nth-child(3){font-variant-numeric:tabular-nums}.dual{background:#eaf4fb;border-color:#b4cde0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair>div{display:flex;flex-direction:column;gap:2px}.pair small,.pair span{font-size:15px;color:var(--muted)}.pair b{font-size:21px}.cover,.section-intro{padding:50px 0;max-width:1020px}.coverline{border-left:5px solid var(--blue);background:var(--wash);padding:16px 22px;margin:28px 0}.coverline b{font-size:20px;color:var(--blue)}.coverline p{font-size:26px}.outline{display:grid;gap:9px}.outline>div{display:grid;grid-template-columns:64px 1fr 88px;align-items:center;background:#f6f9fc;padding:12px 18px;border:1px solid var(--line);border-radius:6px}.outline span{font-size:34px;color:var(--blue);font-weight:700}.outline b{font-size:25px}.outline p{font-size:21px;margin:2px 0}.outline small{color:var(--muted);text-align:right;font-size:18px}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px 10px;font-size:21px;line-height:1.4;vertical-align:top}th{color:var(--blue);font-weight:650;font-size:19px;background:#eef4f9}tbody tr:last-child td{border-bottom:none}details{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:#fff}summary{font-size:19px;font-weight:650;cursor:pointer;color:var(--blue)}.solution{padding-top:10px}.prompt{padding:8px 12px;margin-top:12px;border-left:4px solid var(--accent);background:#fff5ed}.prompt p{margin:0}.seq{display:grid;grid-template-columns:repeat(var(--count,6),minmax(0,1fr));gap:6px;margin:10px 0}.seq>div{border:1px solid #b6c8d7;border-radius:5px;text-align:center;background:#f7fafc;padding:6px 3px;min-width:0}.seq b,.seq span,.seq small{display:block}.seq b{font-size:23px}.seq span{font-size:17px}.seq small{font-size:15px;color:var(--muted)}.card .seq b{font-size:18px}.card .seq span{font-size:15px}pre{margin:8px 0;background:#142840;color:#f0f6ff;padding:12px;border-radius:6px;font:19px/1.37 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.tree{width:100%;height:225px}.tree line{stroke:#8298ad;stroke-width:2}.tree rect{fill:#f1f6fa;stroke:#7594af;stroke-width:1.5}.tree rect.marked{fill:#fff0df;stroke:#d94d16;stroke-width:2}.tree text{text-anchor:middle;fill:var(--ink)}.nodeid{font-size:18px;font-weight:700}.nodetime{font-size:15px}.architecture{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 18px}.architecture>div{padding:14px;background:#eef5fb;border:1px solid #acc5d8;border-radius:7px;text-align:center;font-size:25px;font-weight:650;flex:1}.architecture small{display:block;font-size:17px;font-weight:400;color:var(--muted)}.architecture .authority{background:#fff4e7;border-color:#e2b58f}.warning{color:#a33b0d;font-weight:650}
-  .course-workspace-stacked {display:block;}
-  .course-workspace-stacked .course-task {margin-top:12px;}
-  .course-prompt {padding:8px 12px;border-left:4px solid var(--accent);background:#fff5ed;}
-  .course-prompt p {margin:0;}
-  .course-answer {margin-top:10px;}
-  .slots {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:10px 0;}
-  .slots>div {border:1px solid var(--line);border-radius:6px;text-align:center;padding:10px 3px;min-width:0;background:#f6f9fc;}
-  .slots small {display:block;color:var(--muted);font-size:17px;}
-  .slots b {font-size:20px;overflow-wrap:anywhere;}
-  .formula {margin:12px 0;text-align:center;font-size:26px;}
-  .tri {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
-  .tri .card {padding:10px;}
-  .tri .seq {grid-template-columns:repeat(3,minmax(0,1fr));}
-  .compact td,.compact th {padding:5px 8px;line-height:1.25;}
-  .cover {padding:35px 0;}
-  .tree {max-height:205px;}
+/* D023 local diagrams and dense comparisons. Use the D021/D022 course visual grammar:
+   responsive text, blue-top equal-height panels, blue main-line blocks, public frame/tasks. */
+.deck .slide[data-page-id="cover"]{padding-top:clamp(20px,5vh,70px)}
+.deck .d23-cover{max-width:1250px;display:grid;gap:16px}
+.deck .d23-cover .d23-cover-lead{font-size:clamp(28px,2.2vw,36px);line-height:1.38;font-weight:650;color:#204e73;margin:0}
+.deck .d23-cover-line{border-left:6px solid #246c9d;background:#eaf3fb;padding:12px 18px;border-radius:4px;display:grid;gap:5px;margin:8px 0;color:#204e73}
+.deck .d23-cover-label{font-size:clamp(21px,1.75vw,27px);color:#225b84;font-weight:750}
+.deck .d23-cover-sequence{font-size:clamp(22px,1.75vw,28px);font-weight:650;line-height:1.5;color:#1a405d}
+.deck .d23-cover .d23-note,.deck .d23-lesson .meta{font-size:clamp(18px,1.45vw,23px);line-height:1.35;color:#526e81;margin:6px 0}
+.deck .d23-lesson p,.deck .d23-lesson li{font-size:clamp(23px,1.85vw,30px);line-height:1.42;margin:8px 0}
+.deck .d23-lesson h3{font-size:clamp(23px,1.9vw,30px);line-height:1.3;color:#204e73;margin:0 0 8px}
+.deck .d23-lesson .lead{font-size:clamp(28px,2.2vw,36px);line-height:1.38;font-weight:650}
+.deck .d23-lesson .intro{font-size:clamp(22px,1.7vw,27px);margin:0 0 8px}
+.deck .d23-lesson .cols,.deck .d23-lesson .tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);align-items:stretch}
+.deck .d23-lesson .tri{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.deck .d23-lesson .card{border:1px solid #c5d9e7;border-top:4px solid #246c9d;background:#f7fafc;border-radius:7px;padding:10px 14px;min-width:0}
+.deck .d23-lesson .card p{margin:6px 0}
+.deck .d23-lesson .callout{font-size:clamp(22px,1.75vw,28px);line-height:1.38;background:#eaf3fb;border-left:5px solid #246c9d;border-radius:4px;padding:8px 14px;margin:8px 0}
+.deck .d23-lesson table{width:100%;border-collapse:collapse}
+.deck .d23-lesson th,.deck .d23-lesson td{font-size:clamp(22px,1.7vw,28px);line-height:1.35;padding:7px 10px;vertical-align:top}
+.deck .d23-lesson th{font-weight:650;background:#eef4f9;color:#204e73}
+.deck .d23-lesson tbody tr:last-child td{border-bottom:none}
+.deck .d23-lesson .compact td,.deck .d23-lesson .compact th{padding:5px 8px;line-height:1.25}
+.deck .d23-lesson .formula{margin:6px 0;text-align:center;font-size:clamp(24px,1.9vw,30px)}
+.deck .d23-lesson .seq,.deck .d23-lesson .slots{display:grid;grid-template-columns:repeat(var(--count,6),minmax(0,1fr));gap:6px;margin:7px 0}
+.deck .d23-lesson .slots{grid-template-columns:repeat(7,minmax(0,1fr))}
+.deck .d23-lesson .seq>div,.deck .d23-lesson .slots>div{border:1px solid #c5d9e7;border-radius:5px;text-align:center;background:#edf4f9;padding:5px 3px;min-width:0}
+.deck .d23-lesson .seq b,.deck .d23-lesson .seq span,.deck .d23-lesson .seq small,.deck .d23-lesson .slots small{display:block}
+.deck .d23-lesson .seq b,.deck .d23-lesson .slots b{font-size:clamp(20px,1.7vw,26px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.deck .d23-lesson .seq span{font-size:clamp(17px,1.35vw,22px);font-variant-numeric:tabular-nums}
+.deck .d23-lesson .seq small,.deck .d23-lesson .slots small{font-size:clamp(15px,1.15vw,19px);color:var(--muted)}
+/* Six records inside one half-width panel need their own compact diagram typography. */
+.deck .d23-lesson .cols .seq b{font-size:clamp(18px,1.5vw,23px)}
+.deck .d23-lesson .cols .seq span{font-size:clamp(15px,1.2vw,19px)}
+.deck .d23-lesson .tri .seq{grid-template-columns:repeat(3,minmax(0,1fr))}
+.deck .d23-lesson pre{margin:6px 0;background:#142840;color:#f0f6ff;padding:10px 14px;border-radius:6px;font-size:clamp(19px,1.5vw,23px);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.deck .d23-lesson .tree{display:block;width:100%;height:205px}
+.deck .d23-lesson .tree line{stroke:#8298ad;stroke-width:2}
+.deck .d23-lesson .tree rect{fill:#f1f6fa;stroke:#7594af;stroke-width:1.5}
+.deck .d23-lesson .tree rect.marked{fill:#fff0df;stroke:#d94d16;stroke-width:2}
+.deck .d23-lesson .tree text{text-anchor:middle;fill:var(--ink)}
+.deck .d23-lesson .nodeid{font-size:18px;font-weight:700}
+.deck .d23-lesson .nodetime{font-size:15px}
+.deck .d23-lesson .architecture{display:flex;align-items:stretch;justify-content:center;gap:14px;margin:6px 0 10px}
+.deck .d23-lesson .architecture>div{padding:9px 12px;background:#eaf3fb;border:1px solid #c5d9e7;border-top:4px solid #246c9d;border-radius:6px;text-align:center;font-size:clamp(23px,1.85vw,29px);font-weight:650;flex:1;min-width:0}
+.deck .d23-lesson .architecture>span{align-self:center}
+.deck .d23-lesson .architecture small{display:block;font-size:clamp(17px,1.35vw,22px);font-weight:400;color:var(--muted)}
+.deck .d23-lesson .architecture .authority{background:#fff4e7;border-color:#e2b58f;border-top-color:#d94d16}
+.deck .d23-lesson .warning{color:#a33b0d;font-weight:650}
+.deck .d23-lesson details{margin:6px 0 0;padding:6px 12px;border:1px solid #c5d9e7;border-radius:5px;background:#f7fafc}
+.deck .d23-lesson summary{font-size:clamp(20px,1.55vw,25px);line-height:1.35;color:#005a9c;font-weight:650}
+.deck .d23-lesson summary:focus-visible{outline:3px solid #d94d16;outline-offset:2px}
+.deck .d23-lesson .solution{padding:4px 0 0;border-top:1px solid #c5d9e7;margin-top:5px}
+.deck .d23-lesson .course-workspace-stacked{gap:6px}
+.deck .d23-lesson .course-prompt{padding:6px 12px;border-left:4px solid #d94d16;background:#fff5ed;border-radius:4px}
+.deck .d23-lesson .course-prompt p{margin:3px 0}
+.deck .d23-lesson .course-answer{margin-top:6px}
+.deck .d23-lesson .comparison{display:grid;grid-template-columns:1.12fr 1fr;gap:14px;align-items:stretch}
+.deck .d23-lesson .comparison>div:last-child{display:grid;gap:6px;grid-template-rows:auto 1fr}
+.deck .d23-lesson .comparison .card{padding:7px 9px}
+.deck .d23-lesson .comparison h3{font-size:clamp(21px,1.6vw,26px);margin-bottom:5px}
+.deck .d23-lesson .comparison .matrix th,.deck .d23-lesson .comparison .matrix td{font-size:clamp(21px,1.6vw,25px);line-height:1.2;padding:4px 6px;white-space:normal}
+.deck .d23-lesson .comparison .matrix td:first-child{font-weight:650}
+.deck .d23-lesson .comparison .matrix td:nth-child(2),.deck .d23-lesson .comparison .matrix td:nth-child(3){font-variant-numeric:tabular-nums}
+.deck .d23-lesson .dual{background:#eaf3fb}
+.deck .d23-lesson .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.deck .d23-lesson .pair>div{display:flex;flex-direction:column;gap:2px}
+.deck .d23-lesson .pair span{font-size:clamp(17px,1.3vw,21px);color:var(--muted)}
+.deck .d23-lesson .pair b{font-size:clamp(21px,1.6vw,25px)}
+/* Support follows the D022 native popover approach, not an unclassified expanding page.
+   A separate test opens every panel, checks its geometry/scroll, escape, close and navigation. */
+.deck .d23-lesson .d23-support-trigger{font-size:clamp(20px,1.55vw,25px);line-height:1.35;color:#005a9c;font-weight:650;background:#f7fafc;border:1px solid #c5d9e7;border-radius:5px;padding:6px 12px;margin:5px 0}
+.deck .d23-lesson .d23-support-trigger:hover{background:#eaf3fb}
+.deck .d23-lesson .d23-support-popup{position:fixed;inset:0;margin:auto;width:min(1040px,calc(100vw - 48px));height:fit-content;max-height:80dvh;overflow:auto;box-sizing:border-box;padding:16px 20px;border:1px solid #96b5ca;border-top:5px solid #005a9c;border-radius:10px;background:white;color:#152943;box-shadow:0 12px 48px #15294340}
+.deck .d23-support-popup::backdrop{background:#15294322}
+.deck .d23-support-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #d6e1ea;padding-bottom:10px;background:white;position:sticky;top:-16px;z-index:1}
+.deck .d23-support-heading h3{font-size:clamp(22px,1.9vw,30px);line-height:1.35;margin:0}
+.deck .d23-support-heading button{flex:none;font-size:clamp(18px,1.4vw,22px);padding:7px 14px}
+.deck .d23-support-body{padding-top:6px}
+.deck .d23-support-body th,.deck .d23-support-body td{overflow-wrap:anywhere}
+.deck [data-page-id="summary-and-homework"] .d23-lesson .cols{grid-template-columns:1fr;gap:6px}
+.deck [data-page-id="summary-and-homework"] .d23-lesson .card{border:0;border-left:6px solid #246c9d;background:#eaf3fb;border-radius:4px;padding:8px 18px}
+.deck [data-page-id="summary-and-homework"] .d23-lesson .card h3{margin:0 0 4px}
+.deck [data-page-id="summary-and-homework"] .d23-lesson .card p{margin:3px 0}
+.deck [data-page-id="summary-and-homework"] .d23-lesson .callout{background:none;border:0;padding:0;font-weight:650;margin:0 0 8px}
+/* Small projection: cut repeated padding and heading gaps, not the main font scale. */
+@media(max-height:760px) and (min-width:901px){
+ .deck [data-page-id="task-information"] h2,.deck [data-page-id="heap-priority"] h2,.deck [data-page-id="dual-index-update"] h2,.deck [data-page-id="operation-comparison"] h2,.deck [data-page-id="summary-and-homework"] h2{margin-bottom:10px}
+ .deck [data-page-id="task-information"] .kicker,.deck [data-page-id="heap-priority"] .kicker,.deck [data-page-id="dual-index-update"] .kicker,.deck [data-page-id="operation-comparison"] .kicker{margin-bottom:6px}
+ .deck .d23-lesson .card{padding:8px 12px}
+ .deck .d23-lesson .card h3{margin-bottom:4px}
+ .deck .d23-lesson .card p{margin:5px 0}
+ .deck [data-page-id="task-information"] .seq{margin:3px 0}
+ .deck [data-page-id="task-information"] .card{padding:6px 12px}
+ .deck [data-page-id="heap-priority"] .tree{height:180px}
+ .deck [data-page-id="dual-index-update"] .course-input td,.deck [data-page-id="dual-index-update"] .course-input th{padding:4px 8px}
+ .deck [data-page-id="operation-comparison"] .d23-lesson .comparison .matrix td,.deck [data-page-id="operation-comparison"] .d23-lesson .comparison .matrix th{padding:3px 5px}
+ .deck [data-page-id="operation-comparison"] .d23-lesson .meta{margin:4px 0}
+ .deck [data-page-id="operation-comparison"] .d23-lesson .callout{margin:4px 0;padding:5px 10px}
+ .deck [data-page-id="summary-and-homework"] .d23-lesson .card{padding:6px 14px}
+ .deck [data-page-id="summary-and-homework"] .d23-lesson .card p{margin:3px 0}
 }
-.deck .slide[data-page-id="operation-comparison"] .d23-lesson .meta {margin:6px 0;}
-.deck .slide[data-page-id="operation-comparison"] .d23-lesson .callout {font-size:18px;margin:6px 0;padding:7px 10px;}
-.deck .slide[data-page-id="operation-comparison"] .d23-lesson details {margin-top:6px;}
-@media(max-width:760px){.d23-lesson .cols,.d23-lesson .comparison,.d23-lesson .tri{grid-template-columns:1fr}.d23-lesson .architecture{flex-direction:column}.d23-lesson .seq{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media print{.d23-lesson details .solution,.d23-lesson details .course-solution{display:none!important}}
-/* D023 dense comparison: reduce repeated container spacing, not table type size. */
-.deck .slide[data-page-id="operation-comparison"] .d23-lesson .comparison .card,
-.slide[data-page-id="operation-comparison"] .d23-lesson .comparison .card {padding:7px 9px;}
-.slide[data-page-id="operation-comparison"] .d23-lesson .comparison .matrix td,
-.slide[data-page-id="operation-comparison"] .d23-lesson .comparison .matrix th {padding-top:3px;padding-bottom:3px;}
-.d23-lesson .pair b .math-svg {font-size:inherit;color:inherit;}
-.d23-lesson .comparison .pair>div>b {font-size:21px;}
+@media(max-width:900px){
+ .deck .d23-lesson .cols,.deck .d23-lesson .comparison,.deck .d23-lesson .tri{grid-template-columns:1fr}
+ .deck .d23-lesson .architecture{flex-direction:column}
+ .deck .d23-lesson .seq{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .deck .d23-lesson .d23-support-popup{width:calc(100vw - 24px);padding:12px}
+}
+@media print{
+ .deck .d23-lesson details>:not(summary),.deck .d23-lesson .d23-support-popup,.deck .d23-lesson .d23-support-trigger{display:none!important}
+ .deck .d23-lesson .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

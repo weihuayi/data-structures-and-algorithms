@@ -82,6 +82,12 @@ jobs:
         run: |
           set -o pipefail
           python3 tools/deck/check.py D023 --screenshots all --output /tmp/d023-browser-evidence/full 2>&1 | tee /tmp/d023-browser-evidence/check.log
+      - name: Verify D021/D022 visual family and independent support panels
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          node course/decks/d023-campus-activity-directory-and-computing-scheme-selection/tests/check_t53_visual.cjs /tmp/d023-browser-evidence/t53-visual 2>&1 | tee /tmp/d023-browser-evidence/t53-visual.log
       - name: Preserve raw reports and screenshots
         if: always()
         uses: actions/upload-artifact@v7.0.2

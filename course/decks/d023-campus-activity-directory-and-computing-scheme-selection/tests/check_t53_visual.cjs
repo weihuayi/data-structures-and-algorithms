@@ -1,0 +1,124 @@
+/* D023 visual-family and supplemental support regression; complement, not replace, check.py. */
+const fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require(path.resolve(__dirname,'../../../../tools/deck/node_modules/playwright'));
+const output=process.argv[2];
+if (!output) throw Error('usage: node check_t53_visual.cjs <evidence-directory>');
+const decks=path.resolve(__dirname,'../..');
+const D23='d023-campus-activity-directory-and-computing-scheme-selection';
+const keys={c11:'c11-insertion-validation',avl:'avl-time-index',cost:'workload-cost-model',operations:'operation-comparison',definitions:'complexity-conditions'};
+const refs=[['d021-campus-computing-practice','d21'],['d022-verifiable-computing','d22']];
+const properties={
+  lead:['fontSize','fontWeight','lineHeight','color'],
+  sequence:['fontSize','fontWeight','lineHeight','color'],
+  line:['borderLeftWidth','borderLeftColor','backgroundColor','borderRadius'],
+  cover:['display','rowGap','maxWidth']
+};
+const checks=[];
+const add=(viewport,check,ok,detail)=>{checks.push({viewport,check,status:ok?'pass':'fail',detail});if(!ok)console.error(viewport,check,detail)};
+async function load(page,deck){
+  await page.goto(pathToFileURL(path.join(decks,deck,'index.html')).href);
+  await page.evaluate(()=>document.fonts.ready);
+  await page.waitForFunction(()=>document.querySelector('.slide.active'));
+}
+async function style(page,selector,keys){
+  return await page.locator(selector).evaluate((node,keys)=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(node)[k]])),keys);
+}
+async function coverStyles(page,prefix){
+  const result={};
+  for (const [key,props] of Object.entries(properties)){
+    result[key]=await style(page,'.'+prefix+'-cover'+(key==='cover'?'':'-'+key),props);
+  }
+  return result;
+}
+async function select(page,id){
+  const index=await page.locator('.slide').evaluateAll((nodes,id)=>nodes.findIndex(n=>n.dataset.pageId===id),id);
+  if(index<0) throw Error('missing slide '+id);
+  await page.locator('#slide-select').selectOption(String(index));
+  await page.locator('.slide.active[data-page-id="'+id+'"]').waitFor();
+}
+async function main(){
+  fs.mkdirSync(output,{recursive:true});
+  const browser=await chromium.launch({headless:true});
+  try{
+    for (const [width,height] of [[1280,720],[1440,900]]){
+      const vp=width+'x'+height,page=await browser.newPage({viewport:{width,height}});
+      try{
+        await page.route(/^https?:/,r=>r.abort());
+        await load(page,D23);
+        const d23style=await coverStyles(page,'d23');
+        await page.screenshot({path:path.join(output,vp+'-D023-cover.png')});
+        for (const [deck,prefix] of refs){
+          await load(page,deck);
+          const other=await coverStyles(page,prefix);
+          for (const key of Object.keys(properties)){
+            add(vp,'cover-family-'+prefix+'-'+key,JSON.stringify(other[key])===JSON.stringify(d23style[key]),{reference:other[key],actual:d23style[key]});
+          }
+          await page.screenshot({path:path.join(output,vp+'-'+prefix+'-cover.png')});
+        }
+        await load(page,D23);
+        const count=await page.locator('[data-d23-support]').count();
+        add(vp,'support-count',count===Object.keys(keys).length,count);
+        for (const [key,id] of Object.entries(keys)){
+          await select(page,id);
+          const slide=page.locator('.slide.active');
+          const trigger=slide.locator('button[popovertarget="d23-support-'+key+'"]');
+          const panel=slide.locator('[data-d23-support="'+key+'"]');
+          const initial=await panel.evaluate(n=>!n.matches(':popover-open')&&getComputedStyle(n).display==='none');
+          add(vp,key+'-default-hidden',initial,{});
+          const rect=await trigger.boundingBox();
+          const inView=rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1;
+          add(vp,key+'-trigger-visible',!!inView,rect);
+          await trigger.focus();await page.keyboard.press('Enter');
+          await panel.waitFor({state:'visible'});
+          const geom=await panel.evaluate(n=>{
+            const r=n.getBoundingClientRect(),heading=n.querySelector('.d23-support-heading'),button=heading.querySelector('button');
+            const last=n.querySelector('.d23-support-body').lastElementChild;
+            const before={x:r.x,y:r.y,right:r.right,bottom:r.bottom,overflowX:n.scrollWidth-n.clientWidth,
+              scroll:n.scrollHeight-n.clientHeight,mathErrors:n.querySelectorAll('.katex-error').length};
+            n.scrollTop=n.scrollHeight;
+            const br=button.getBoundingClientRect(),lr=last.getBoundingClientRect(),pr=n.getBoundingClientRect();
+            const tailReachable=lr.bottom<=pr.bottom+1&&lr.bottom>=pr.top;
+            const closeReachable=br.top>=pr.top&&br.bottom<=pr.bottom;
+            n.scrollTop=0;
+            return {...before,tailReachable,closeReachable};
+          });
+          add(vp,key+'-panel-layout',geom.x>=0&&geom.y>=0&&geom.right<=width+1&&geom.bottom<=height+1&&geom.overflowX<=1&&geom.mathErrors===0&&geom.tailReachable&&geom.closeReachable,geom);
+          if(['cost','operations','definitions'].includes(key)){
+            const formulas=await panel.locator('.katex').count();
+            add(vp,key+'-math-rendered',formulas>0,formulas);
+          }
+          await page.screenshot({path:path.join(output,vp+'-'+key+'-open.png')});
+          await panel.evaluate(n=>n.scrollTop=n.scrollHeight);
+          await page.screenshot({path:path.join(output,vp+'-'+key+'-end.png')});
+          await page.keyboard.press('Escape');
+          await panel.waitFor({state:'hidden'});
+          add(vp,key+'-escape-close',await trigger.evaluate(n=>document.activeElement===n),{});
+          await trigger.click();await panel.locator('button[popovertargetaction="hide"]').click();
+          await panel.waitFor({state:'hidden'});
+          add(vp,key+'-button-close',true,{});
+          await trigger.click();await page.keyboard.press('ArrowRight');
+          await panel.waitFor({state:'hidden'});
+          add(vp,key+'-navigation-close',await page.locator('.slide.active').getAttribute('data-page-id')!==id,{});
+          await select(page,id);await trigger.click();
+          await page.emulateMedia({media:'print'});
+          add(vp,key+'-print-hidden',await panel.evaluate(n=>getComputedStyle(n).display==='none'),{});
+          await page.emulateMedia({media:'screen'});
+          await panel.evaluate(n=>{if(n.matches(':popover-open'))n.hidePopover()});
+        }
+        await select(page,'task-information');
+        add(vp,'p7-answer-wording',await page.locator('.slide.active summary').innerText()==='核对答案与理由',{});
+        await select(page,'activity-records');
+        const panels=await page.locator('.slide.active .cols>.card').evaluateAll(nodes=>nodes.map(n=>{
+          const c=getComputedStyle(n);return {height:n.getBoundingClientRect().height,borderTopWidth:c.borderTopWidth,borderTopColor:c.borderTopColor,backgroundColor:c.backgroundColor};
+        }));
+        add(vp,'equal-panels',panels.length===2&&panels[0].height===panels[1].height&&panels.every(n=>n.borderTopWidth==='4px'&&n.borderTopColor==='rgb(36, 108, 157)'&&n.backgroundColor==='rgb(247, 250, 252)'),panels);
+      }finally{await page.close()}
+    }
+  }finally{await browser.close()}
+  const fail=checks.filter(c=>c.status==='fail');
+  fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({status:fail.length?'fail':'pass',checks},null,2)+'\n');
+  console.log('D023 T5.3 visual/support: '+(checks.length-fail.length)+'/'+checks.length+'; '+(fail.length?'fail':'pass'));
+  if(fail.length)process.exitCode=1;
+}
+main().catch(error=>{console.error(error);fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({status:'incomplete',error:String(error),checks},null,2)+'\n');process.exitCode=2});
