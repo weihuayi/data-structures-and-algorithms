@@ -80,7 +80,7 @@ class Slides(unittest.TestCase):
         self.assertIn(r'c_1,c_2>0',bodies[33])
         self.assertIn('不要求概率模型',bodies[33])
         self.assertIn('(year, record_id)',bodies[38])
-        self.assertIn('DOI 到记录 ID 集合',bodies[38])
+        self.assertIn('DOI 到 record_id 集合',bodies[38])
     def test_t54_comprehensive_review_clarifications(self):
         bodies=[x[1] for x in mod.SLIDES]
         self.assertIn('按 id 升序排序',bodies[17])
