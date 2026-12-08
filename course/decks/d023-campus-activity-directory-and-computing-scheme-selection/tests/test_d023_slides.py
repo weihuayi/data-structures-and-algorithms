@@ -69,9 +69,9 @@ class Slides(unittest.TestCase):
         self.assertIn('第 8 章选择题 (14)',body)
         self.assertIn('教材第 329 页',body)
         self.assertIn('D020 选做',body)
-        d020=(DECK.parent/'d020-selection-merge-and-synthesis'/'README.md').read_text(encoding='utf-8')
-        self.assertIn('候选选择题 (8)(11)(13)',d020)
-        self.assertIn('选择题 (10)(12)(14)(15)',d020)
+        d020=(DECK.parent/'d020-selection-merge-and-synthesis'/'slides.py').read_text(encoding='utf-8')
+        self.assertIn('第 8 章选择题 <strong>(8)(11)(13)</strong>',d020)
+        self.assertIn('选做不提交：选择题 (10)(12)(14)(15)',d020)
         # Q14 is not in D020's formal A assignment; it remains explicitly optional there.
 
     def test_r05_workload_budget_and_evidence_boundary(self):
