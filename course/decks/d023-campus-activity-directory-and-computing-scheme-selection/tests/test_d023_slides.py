@@ -81,6 +81,20 @@ class Slides(unittest.TestCase):
         self.assertIn('不要求概率模型',bodies[33])
         self.assertIn('(year, record_id)',bodies[38])
         self.assertIn('DOI 到记录 ID 集合',bodies[38])
+    def test_t54_comprehensive_review_clarifications(self):
+        bodies=[x[1] for x in mod.SLIDES]
+        self.assertIn('按 id 升序排序',bodies[17])
+        self.assertIn('按 ID 升序排序结果',bodies[39])
+        self.assertIn('W 表示工作负载',bodies[31])
+        self.assertIn(r'\mathbf C(W;S_0)',bodies[31])
+        self.assertIn('代价向量',bodies[31])
+        self.assertIn('最小堆按 ID 定位最坏',bodies[32])
+        self.assertIn('ID→堆位置索引',bodies[32])
+        self.assertIn('橙色结点标出本次左旋涉及',bodies[25])
+        self.assertIn('Digital Object Identifier',bodies[38])
+        self.assertIn('缺失 DOI 的记录仍进入年份索引',bodies[38])
+        self.assertIn('重复收录',bodies[38])
+
     def test_discovery_failure_exit(self):
         # Exercise the same unittest discovery exit convention used by CI.
         # This is an isolated negative fixture, not a failure of the real deck.
