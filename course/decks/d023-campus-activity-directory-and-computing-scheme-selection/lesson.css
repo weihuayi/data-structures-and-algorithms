@@ -67,13 +67,14 @@
 .deck .d23-lesson .pair>div{display:flex;flex-direction:column;gap:2px}
 .deck .d23-lesson .pair span{font-size:clamp(17px,1.3vw,21px);color:var(--muted)}
 .deck .d23-lesson .pair b{font-size:clamp(21px,1.6vw,25px)}
-/* Support follows the D022 native popover approach, not an unclassified expanding page.
-   A separate test opens every panel, checks its geometry/scroll, escape, close and navigation. */
+/* Support follows the shared D022 short native knowledge-popup contract.
+   Keep each panel short and projection-fit; the separate test complements the common checker. */
 .deck .d23-lesson .d23-support-trigger{font-size:clamp(20px,1.55vw,25px);line-height:1.35;color:#005a9c;font-weight:650;background:#f7fafc;border:1px solid #c5d9e7;border-radius:5px;padding:6px 12px;margin:5px 0}
+.deck .d23-lesson .d23-support-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .deck .d23-lesson .d23-support-trigger:hover{background:#eaf3fb}
 .deck .d23-lesson .d23-support-popup{position:fixed;inset:0;margin:auto;width:min(1040px,calc(100vw - 48px));height:fit-content;max-height:80dvh;overflow:auto;box-sizing:border-box;padding:16px 20px;border:1px solid #96b5ca;border-top:5px solid #005a9c;border-radius:10px;background:white;color:#152943;box-shadow:0 12px 48px #15294340}
 .deck .d23-support-popup::backdrop{background:#15294322}
-.deck .d23-support-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #d6e1ea;padding-bottom:10px;background:white;position:sticky;top:-16px;z-index:1}
+.deck .d23-support-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #d6e1ea;padding-bottom:10px;background:white;position:sticky;top:0;z-index:1}
 .deck .d23-support-heading h3{font-size:clamp(22px,1.9vw,30px);line-height:1.35;margin:0}
 .deck .d23-support-heading button{flex:none;font-size:clamp(18px,1.4vw,22px);padding:7px 14px}
 .deck .d23-support-body{padding-top:6px}
@@ -94,6 +95,7 @@
  .deck [data-page-id="task-information"] .card{padding:6px 12px}
  .deck [data-page-id="heap-priority"] .tree{height:180px}
  .deck [data-page-id="dual-index-update"] .course-input td,.deck [data-page-id="dual-index-update"] .course-input th{padding:4px 8px}
+ .deck .slide[data-page-id="operation-comparison"]{padding-top:12px;padding-bottom:12px}
  .deck [data-page-id="operation-comparison"] .d23-lesson .comparison .matrix td,.deck [data-page-id="operation-comparison"] .d23-lesson .comparison .matrix th{padding:3px 5px}
  .deck [data-page-id="operation-comparison"] .d23-lesson .meta{margin:4px 0}
  .deck [data-page-id="operation-comparison"] .d23-lesson .callout{margin:4px 0;padding:5px 10px}

@@ -1,7 +1,7 @@
 /* D022 native popover precedent: retire support when navigation changes active slide or mode. */
 (() => {
-  const close = root => root.querySelectorAll('[data-d23-support]:popover-open').forEach(panel => panel.hidePopover());
-  for (const slide of document.querySelectorAll('.slide:has([data-d23-support])')) {
+  const close = root => root.querySelectorAll('[data-knowledge-popup]:popover-open').forEach(panel => panel.hidePopover());
+  for (const slide of document.querySelectorAll('.slide:has([data-knowledge-popup])')) {
     new MutationObserver(() => { if (!slide.classList.contains('active') && !document.body.classList.contains('reading')) close(slide); })
       .observe(slide,{attributes:true,attributeFilter:['class']});
   }

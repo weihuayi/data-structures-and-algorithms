@@ -6,7 +6,7 @@ const output=process.argv[2];
 if (!output) throw Error('usage: node check_t53_visual.cjs <evidence-directory>');
 const decks=path.resolve(__dirname,'../..');
 const D23='d023-campus-activity-directory-and-computing-scheme-selection';
-const keys={c11:'c11-insertion-validation',avl:'avl-time-index',cost:'workload-cost-model',operations:'operation-comparison',definitions:'complexity-conditions'};
+const keys={c11:'c11-insertion-validation',avl:'avl-time-index',cost:'workload-cost-model',o3:'operation-comparison',o4:'operation-comparison',o56:'operation-comparison',definitions:'complexity-conditions'};
 const refs=[['d021-campus-computing-practice','d21'],['d022-verifiable-computing','d22']];
 const properties={
   lead:['fontSize','fontWeight','lineHeight','color'],
@@ -27,7 +27,7 @@ async function style(page,selector,keys){
 async function coverStyles(page,prefix){
   const result={};
   for (const [key,props] of Object.entries(properties)){
-    result[key]=await style(page,'.'+prefix+'-cover'+(key==='cover'?'':'-'+key),props);
+    result[key]=await style(page,'.slide.active .'+prefix+'-cover'+(key==='cover'?'':'-'+key),props);
   }
   return result;
 }
@@ -57,13 +57,13 @@ async function main(){
           await page.screenshot({path:path.join(output,vp+'-'+prefix+'-cover.png')});
         }
         await load(page,D23);
-        const count=await page.locator('[data-d23-support]').count();
+        const count=await page.locator('[data-knowledge-popup]').count();
         add(vp,'support-count',count===Object.keys(keys).length,count);
         for (const [key,id] of Object.entries(keys)){
           await select(page,id);
           const slide=page.locator('.slide.active');
-          const trigger=slide.locator('button[popovertarget="d23-support-'+key+'"]');
-          const panel=slide.locator('[data-d23-support="'+key+'"]');
+          const trigger=slide.locator('.d23-support-trigger[popovertarget="d23-support-'+key+'"]');
+          const panel=slide.locator('[data-knowledge-popup="'+key+'"]');
           const initial=await panel.evaluate(n=>!n.matches(':popover-open')&&getComputedStyle(n).display==='none');
           add(vp,key+'-default-hidden',initial,{});
           const rect=await trigger.boundingBox();
@@ -83,8 +83,8 @@ async function main(){
             n.scrollTop=0;
             return {...before,tailReachable,closeReachable};
           });
-          add(vp,key+'-panel-layout',geom.x>=0&&geom.y>=0&&geom.right<=width+1&&geom.bottom<=height+1&&geom.overflowX<=1&&geom.mathErrors===0&&geom.tailReachable&&geom.closeReachable,geom);
-          if(['cost','operations','definitions'].includes(key)){
+          add(vp,key+'-panel-layout',geom.x>=0&&geom.y>=0&&geom.right<=width+1&&geom.bottom<=height+1&&geom.overflowX<=1&&geom.scroll<=1&&geom.mathErrors===0&&geom.tailReachable&&geom.closeReachable,geom);
+          if(['cost','o3','o4','o56','definitions'].includes(key)){
             const formulas=await panel.locator('.katex').count();
             add(vp,key+'-math-rendered',formulas>0,formulas);
           }

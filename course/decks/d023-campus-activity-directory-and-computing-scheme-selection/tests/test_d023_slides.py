@@ -68,6 +68,19 @@ class Slides(unittest.TestCase):
             self.assertEqual(errors,[])
         self.assertIn('code/activity_directory_demo.c',mod.SLIDES[17][1])
 
+    def test_professional_support_contract(self):
+        bodies=[x[1] for x in mod.SLIDES]
+        ids=re.findall(r'data-knowledge-popup="([^"]+)"',''.join(bodies))
+        self.assertCountEqual(ids,['c11','avl','cost','o3','o4','o56','definitions'])
+        self.assertNotIn('核对理由',''.join(bodies))
+        self.assertIn('核对答案与理由',bodies[6])
+        self.assertIn(r'O(n \log n)',bodies[32])
+        self.assertIn(r'O(m+n)',bodies[32])
+        self.assertIn('扩容',bodies[32])
+        self.assertIn(r'c_1,c_2>0',bodies[33])
+        self.assertIn('不要求概率模型',bodies[33])
+        self.assertIn('(year, record_id)',bodies[38])
+        self.assertIn('DOI 到记录 ID 集合',bodies[38])
     def test_discovery_failure_exit(self):
         # Exercise the same unittest discovery exit convention used by CI.
         # This is an isolated negative fixture, not a failure of the real deck.
