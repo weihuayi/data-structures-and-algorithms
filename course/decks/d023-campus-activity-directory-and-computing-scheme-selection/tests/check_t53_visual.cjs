@@ -6,7 +6,7 @@ const output=process.argv[2];
 if (!output) throw Error('usage: node check_t53_visual.cjs <evidence-directory>');
 const decks=path.resolve(__dirname,'../..');
 const D23='d023-campus-activity-directory-and-computing-scheme-selection';
-const keys={c11:'c11-insertion-validation',avl:'avl-time-index',cost:'workload-cost-model',o3:'operation-comparison',o4:'operation-comparison',o56:'operation-comparison',definitions:'complexity-conditions'};
+const keys={avl:'avl-time-index',cost:'workload-cost-model',o3:'operation-comparison',o4:'operation-comparison',o56:'operation-comparison',definitions:'complexity-conditions'};
 const refs=[['d021-campus-computing-practice','d21'],['d022-verifiable-computing','d22']];
 const properties={
   lead:['fontSize','fontWeight','lineHeight','color'],
@@ -16,7 +16,7 @@ const properties={
 };
 const answerProps=['color','fontSize','fontWeight','lineHeight'];
 const answerIds=['record-key-position','task-information','hash-mapping','heap-priority',
-  'sequential-search-trace','binary-search-trace','time-range-query','insertion-sort',
+  'sequential-search-trace','binary-search-trace','time-range-query','insertion-sort','c11-insertion-validation',
   'ordered-array-update','avl-insert-e07','hash-delete-tombstone','dual-index-update',
   'transfer-literature-catalog'];
 const answerLabel='核对答案与理由';
@@ -77,11 +77,26 @@ async function checkAnswerStyles(page,vp,reference,knowledge){
     const actual=await answerStyle(trigger);
     add(vp,'answer-closed-'+id,sameStyle(reference,actual),{reference,actual});
     if(id==='task-information')await page.screenshot({path:path.join(output,vp+'-D023-answer.png')});
-    await trigger.click();
+    if(id==='c11-insertion-validation'){
+      const detail=trigger.locator('..');
+      const result=detail.locator('.d23-c11-results');
+      add(vp,'c11-default-hidden',!(await result.isVisible())&&await page.locator('.slide.active [popover]').count()===0,{});
+      await page.screenshot({path:path.join(output,vp+'-D023-c11-closed.png')});
+      await trigger.focus();await page.keyboard.press('Enter');
+    }else await trigger.click();
     const open=await trigger.evaluate(n=>n.parentElement.open);
     const expanded=await answerStyle(trigger);
     add(vp,'answer-open-'+id,open&&sameStyle(reference,expanded),{open,reference,actual:expanded});
-    await trigger.click();
+    if(id==='c11-insertion-validation'){
+      const result=trigger.locator('..').locator('.solution');
+      add(vp,'c11-inline-result-visible',await result.isVisible(),{});
+      await page.screenshot({path:path.join(output,vp+'-D023-c11-open.png')});
+      await page.emulateMedia({media:'print'});
+      add(vp,'c11-print-answer-hidden',!(await result.isVisible()),{});
+      await page.emulateMedia({media:'screen'});
+      await trigger.focus();await page.keyboard.press('Enter');
+      add(vp,'c11-keyboard-close',!(await result.isVisible()),{});
+    }else await trigger.click();
   }
   await select(page,'asl-and-break-even');
   const actual=await style(page,'.slide.active details>summary',['color']);
@@ -117,12 +132,7 @@ async function main(){
           const trigger=slide.locator('.d23-support-trigger[popovertarget="d23-support-'+key+'"]');
           const panel=slide.locator('[data-knowledge-popup="'+key+'"]');
           const actual=await answerStyle(trigger);
-          if(key==='c11'){
-            add(vp,'c11-answer-style',sameStyle(reference,actual),{reference,actual});
-            await page.screenshot({path:path.join(output,vp+'-D023-c11-answer.png')});
-          }else{
-            add(vp,key+'-knowledge-color',actual.color===knowledge.color&&actual.color!==reference.color,{reference:knowledge,actual});
-          }
+          add(vp,key+'-knowledge-color',actual.color===knowledge.color&&actual.color!==reference.color,{reference:knowledge,actual});
           const initial=await panel.evaluate(n=>!n.matches(':popover-open')&&getComputedStyle(n).display==='none');
           add(vp,key+'-default-hidden',initial,{});
           const rect=await trigger.boundingBox();

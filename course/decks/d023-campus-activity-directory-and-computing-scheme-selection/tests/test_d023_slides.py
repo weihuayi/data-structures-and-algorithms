@@ -38,15 +38,19 @@ class Slides(unittest.TestCase):
         body=mod.SLIDES[17][1]
         # Commands, records and prediction instructions must precede the closed result panel.
         self.assertEqual(page['activity'],'预测、运行、核对与解释')
-        visible,answer=body.split('<div id="d23-support-c11"',1)
+        visible,answer=body.split('<details><summary>核对答案与理由</summary>',1)
         for item in ('先预测、再运行、核对与解释','gcc -std=c11','./d023_demo',
                      'href="code/activity_directory_demo.c"','E08','E15','E03','E09','E05','E12'):
             self.assertIn(item,visible)
         for item in ('11 / 7 / 12','21 / 14','1、3、2、3、3、2'):
             self.assertIn(item,answer)
             self.assertNotIn(item,visible)
-        self.assertIn('popover="auto"',answer)
-        self.assertIn('popovertarget="d23-support-c11"',visible)
+        self.assertNotIn('popover',body)
+        self.assertNotRegex(body,r'<details[^>]*\bopen\b')
+        self.assertIn('d23-c11-results',answer)
+        self.assertIn('E03、E05、E08、E09、E12、E15',answer)
+        self.assertIn('将预测与实测逐项核对',answer)
+        self.assertEqual(body.count('<details'),1)
 
     def test_publication_contract(self):
         from check_homework import is_homework_title, check_page, labels
@@ -88,7 +92,7 @@ class Slides(unittest.TestCase):
     def test_professional_support_contract(self):
         bodies=[x[1] for x in mod.SLIDES]
         ids=re.findall(r'data-knowledge-popup="([^"]+)"',''.join(bodies))
-        self.assertCountEqual(ids,['c11','avl','cost','o3','o4','o56','definitions'])
+        self.assertCountEqual(ids,['avl','cost','o3','o4','o56','definitions'])
         self.assertNotIn('核对理由',''.join(bodies))
         self.assertIn('核对答案与理由',bodies[6])
         self.assertIn(r'O(n \log n)',bodies[32])
