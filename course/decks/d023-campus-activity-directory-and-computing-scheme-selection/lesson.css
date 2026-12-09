@@ -73,9 +73,9 @@
    Keep each panel short and projection-fit; the separate test complements the common checker. */
 .deck .d23-lesson .d23-support-trigger{font-size:clamp(20px,1.55vw,25px);line-height:1.35;color:#005a9c;font-weight:650;background:#f7fafc;border:1px solid #c5d9e7;border-radius:5px;padding:6px 12px;margin:5px 0}
 .deck .d23-lesson .d23-support-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-/* The C11 popup is a task-answer entry, not a supplementary knowledge link.
-   Match deck.css summary typography while retaining its native button behavior. */
-.deck .d23-lesson .d23-support-trigger[popovertarget="d23-support-c11"]{color:var(--ink);font-size:clamp(18px,1.25vw,25px);font-weight:600;line-height:normal}
+/* C11 answer remains in the page; use available width for the four result lines. */
+.deck .d23-lesson .d23-c11-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.deck .d23-lesson .d23-c11-results p{margin:3px 0;line-height:1.3;font-size:clamp(21px,1.65vw,26px)}
 .deck .d23-lesson .d23-support-trigger:hover{background:#eaf3fb}
 .deck .d23-lesson .d23-support-popup{position:fixed;inset:0;margin:auto;width:min(1040px,calc(100vw - 48px));height:fit-content;max-height:80dvh;overflow:auto;box-sizing:border-box;padding:16px 20px;border:1px solid #96b5ca;border-top:5px solid #005a9c;border-radius:10px;background:white;color:#152943;box-shadow:0 12px 48px #15294340}
 .deck .d23-support-popup::backdrop{background:#15294322}
@@ -91,6 +91,12 @@
 .deck [data-page-id="summary-and-homework"] .d23-lesson .callout{background:none;border:0;padding:0;font-weight:650;margin:0 0 8px}
 /* Small projection: cut repeated padding and heading gaps, not the main font scale. */
 @media(max-height:760px) and (min-width:901px){
+ .deck .slide[data-page-id="c11-insertion-validation"]{padding-top:12px;padding-bottom:12px}
+ .deck [data-page-id="c11-insertion-validation"] h2{margin-bottom:10px}
+ .deck [data-page-id="c11-insertion-validation"] .kicker{margin-bottom:6px}
+ .deck [data-page-id="c11-insertion-validation"] pre{margin:4px 0;padding:6px 10px}
+ .deck [data-page-id="c11-insertion-validation"] .solution .meta{margin:3px 0}
+
  .deck [data-page-id="task-information"] h2,.deck [data-page-id="heap-priority"] h2,.deck [data-page-id="dual-index-update"] h2,.deck [data-page-id="operation-comparison"] h2,.deck [data-page-id="summary-and-homework"] h2{margin-bottom:10px}
  .deck [data-page-id="task-information"] .kicker,.deck [data-page-id="heap-priority"] .kicker,.deck [data-page-id="dual-index-update"] .kicker,.deck [data-page-id="operation-comparison"] .kicker{margin-bottom:6px}
  .deck .d23-lesson .card{padding:8px 12px}
@@ -108,6 +114,7 @@
  .deck [data-page-id="summary-and-homework"] .d23-lesson .card p{margin:3px 0}
 }
 @media(max-width:900px){
+ .deck .d23-lesson .d23-c11-results{grid-template-columns:1fr}
  .deck .d23-lesson .cols,.deck .d23-lesson .comparison,.deck .d23-lesson .tri{grid-template-columns:1fr}
  .deck .d23-lesson .architecture{flex-direction:column}
  .deck .d23-lesson .seq{grid-template-columns:repeat(3,minmax(0,1fr))}
