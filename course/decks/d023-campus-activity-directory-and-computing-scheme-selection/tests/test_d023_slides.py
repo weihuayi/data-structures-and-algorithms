@@ -52,6 +52,49 @@ class Slides(unittest.TestCase):
         self.assertIn('将预测与实测逐项核对',answer)
         self.assertEqual(body.count('<details'),1)
 
+    def test_expected_cost_model(self):
+        from fractions import Fraction
+        body=mod.SLIDES[19][1]
+        visible,derivation=body.split('<details><summary>查看阈值计算</summary>',1)
+        for item in ('数据保持不变','成功查找','等概率','第17页','第19页',
+                     '11 次关键字比较','12 次数组元素写入',
+                     'A：原数组顺序查找','B：先排序再折半查找','期望总代价',
+                     r'\(21/6=3.5\)',r'\(14/6=\frac{7}{3}\)',
+                     r'\(3.5q\)',r'\(11+\frac{7}{3}q\)',r'\((11+12)+\frac{7}{3}q\)',
+                     r'\(q\ge 10\)',r'\(q\ge 20\)','不是运行时间'):
+            self.assertIn(item,visible)
+        self.assertNotIn('批次',body)
+        self.assertNotIn('popover',body)
+        self.assertIn(r'q>\frac{66}{7}',derivation)
+        self.assertIn(r'q>\frac{138}{7}',derivation)
+        # Independently enumerate search depths of the six original IDs.
+        ids=[8,15,3,9,5,12]
+        ordered=sorted(ids)
+        seq=sum(ids.index(x)+1 for x in ids)
+        def binary_count(target):
+            lo,hi,count=0,len(ordered)-1,0
+            while lo<=hi:
+                mid=(lo+hi)//2; count+=1
+                if ordered[mid]==target:return count
+                if ordered[mid]<target:lo=mid+1
+                else:hi=mid-1
+            raise AssertionError('missing ID')
+        delta=Fraction(seq-sum(binary_count(x) for x in ids),len(ids))
+        self.assertEqual(delta,Fraction(7,6))
+        # Independent insertion-sort operation counts, including final array writes.
+        a=ids[:]; comparisons=writes=0
+        for i in range(1,len(a)):
+            x=a[i];j=i-1
+            while j>=0:
+                comparisons+=1
+                if a[j]<=x:break
+                a[j+1]=a[j];writes+=1;j-=1
+            a[j+1]=x;writes+=1
+        self.assertEqual((comparisons,writes),(11,12))
+        for setup,threshold in ((comparisons,10),(comparisons+writes,20)):
+            self.assertLessEqual(delta*(threshold-1),setup)
+            self.assertGreater(delta*threshold,setup)
+
     def test_publication_contract(self):
         from check_homework import is_homework_title, check_page, labels
         title,body,_=mod.SLIDES[39]
