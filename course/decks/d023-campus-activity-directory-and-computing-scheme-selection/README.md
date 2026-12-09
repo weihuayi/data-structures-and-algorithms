@@ -3,8 +3,8 @@
 - **资产状态**：T4 制作候选已合并；T5.1 R01–R03 已合并；T5.3/T5.4 专项修订与验证已完成；R04 已关闭，R05-A 设计预算已关闭，R05-B 实际耗时待教学反馈；全课程交付验证待本轮重跑
 - **设计基线**：已确认 CP1；四部分结构、G1–G4、A01–A09 保持
 - **当前范围**：40 页正式主源、生成物、C11 程序、独立模型测试
-- **Storyboard**：[Storyboard v0.4](storyboard.md)
-- **页面设计规格**：[Implementation Spec v0.3](implementation-spec.md)（在 v0.2 基线上核定 R04/R05）
+- **Storyboard**：[Storyboard v0.5](storyboard.md)
+- **页面设计规格**：[Implementation Spec v0.4](implementation-spec.md)（v0.3 核定 R04/R05；v0.4 重构第20页期望总代价模型）
 - **实现入口**：[课件](index.html) · [C11 源码](code/activity_directory_demo.c) · [T4 制作记录](t4-review.md) · [T5.1 修订记录](t5.1-review.md) · [T5.2 工程验证记录](t5.2-review.md) · [T5.3 修订记录](t5.3-review.md) · [T5.4 综合审阅记录](t5.4-review.md) · [R04/R05 处理记录](r04-r05-resolution.md)
 
 ## 教学问题
@@ -61,7 +61,7 @@ Storyboard 中的 40 个页面 ID 已在 T3 规格中确定为正式实现 ID；
 | 17 | sorting-cost-counts | 比较次数、记录移动和数组写入次数有什么区别？ | 区分计数口径 | 观察、比较与解释 |
 | 18 | c11-insertion-validation | 让程序复现刚才的计算过程 | 预测、执行并核对完整记录程序 | 预测、运行、核对与解释 |
 | 19 | repeated-lookup-cost | 同样六次成功查询，两种方式需要多少比较？ | 核对逐项查询成本 | 观察、比较与解释 |
-| 20 | asl-and-break-even | 平均查找代价与排序收益，怎样放在一起分析？ | 分析 ASL 与重复查询收益 | 观察、比较与解释 |
+| 20 | asl-and-break-even | 为了提高查找效率，什么时候值得先排序？ | 利用 ASL 建立期望总代价模型并判断排序收益 | 观察、比较与解释 |
 | 21 | ordering-summary | 有序信息是一项需要建立和维护的计算资源 | 联系建立、使用与维护 | 观察、比较与解释 |
 | 22 | part-dynamic-maintenance | 第三部分：动态维护与计算机制 | G2/G3：解释动态维护 | 小节转折 |
 | 23 | ordered-array-update | 有序数组可以快速查找，为什么更新可能很昂贵？ | 推演有序数组动态状态 | 独立预测、核对与解释 |

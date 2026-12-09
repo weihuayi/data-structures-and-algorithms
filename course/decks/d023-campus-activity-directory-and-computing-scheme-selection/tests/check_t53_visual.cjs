@@ -101,6 +101,16 @@ async function checkAnswerStyles(page,vp,reference,knowledge){
   await select(page,'asl-and-break-even');
   const actual=await style(page,'.slide.active details>summary',['color']);
   add(vp,'threshold-knowledge-color',actual.color===knowledge.color&&actual.color!==reference.color,{reference:knowledge,actual});
+  const p20=page.locator('.slide.active'),threshold=p20.locator('details>summary');
+  const model=p20.locator('.d23-cost-table');
+  const derivation=p20.locator('details .solution');
+  add(vp,'p20-default-model',await model.isVisible()&&!(await derivation.isVisible())&&await model.locator('tbody tr').count()===2,{});
+  await page.screenshot({path:path.join(output,vp+'-D023-p20-default.png')});
+  await threshold.focus();await page.keyboard.press('Enter');
+  add(vp,'p20-derivation-inline',await model.isVisible()&&await derivation.isVisible()&&await p20.locator('[popover]').count()===0,{});
+  await page.screenshot({path:path.join(output,vp+'-D023-p20-expanded.png')});
+  await threshold.focus();await page.keyboard.press('Enter');
+  add(vp,'p20-derivation-close',!(await derivation.isVisible()),{});
 }
 async function main(){
   fs.mkdirSync(output,{recursive:true});
