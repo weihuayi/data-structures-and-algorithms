@@ -14,6 +14,12 @@ const properties={
   line:['borderLeftWidth','borderLeftColor','backgroundColor','borderRadius'],
   cover:['display','rowGap','maxWidth']
 };
+const answerProps=['color','fontSize','fontWeight','lineHeight'];
+const answerIds=['record-key-position','task-information','hash-mapping','heap-priority',
+  'sequential-search-trace','binary-search-trace','time-range-query','insertion-sort',
+  'ordered-array-update','avl-insert-e07','hash-delete-tombstone','dual-index-update',
+  'transfer-literature-catalog'];
+const answerLabel='核对答案与理由';
 const checks=[];
 const add=(viewport,check,ok,detail)=>{checks.push({viewport,check,status:ok?'pass':'fail',detail});if(!ok)console.error(viewport,check,detail)};
 async function load(page,deck){
@@ -37,6 +43,50 @@ async function select(page,id){
   await page.locator('#slide-select').selectOption(String(index));
   await page.locator('.slide.active[data-page-id="'+id+'"]').waitFor();
 }
+async function answerPages(page){
+  return await page.locator('.slide details>summary').evaluateAll((nodes,label)=>
+    nodes.filter(n=>n.textContent.trim()===label).map(n=>n.closest('.slide').dataset.pageId),answerLabel);
+}
+async function answerStyle(locator){
+  return await locator.evaluate((node,props)=>Object.fromEntries(props.map(k=>[k,getComputedStyle(node)[k]])),answerProps);
+}
+function sameStyle(a,b){return answerProps.every(k=>a[k]===b[k]);}
+async function referenceAnswerStyle(page,vp){
+  await load(page,'d022-verifiable-computing');
+  const ids=await answerPages(page);
+  add(vp,'d22-answer-reference-count',ids.length===10,ids);
+  await select(page,'observation-insufficient');
+  const reference=await answerStyle(page.locator('.slide.active .course-answer>summary'));
+  await page.screenshot({path:path.join(output,vp+'-D022-answer.png')});
+  for(const id of ids){
+    await select(page,id);
+    const actual=await answerStyle(page.locator('.slide.active .course-answer>summary'));
+    add(vp,'d22-answer-reference-'+id,sameStyle(reference,actual),{reference,actual});
+  }
+  await select(page,'direct-profile');
+  const knowledge=await style(page,'.slide.active .d22-support>summary',['color']);
+  add(vp,'d22-answer-knowledge-distinction',reference.color!==knowledge.color,{reference,knowledge});
+  return {reference,knowledge};
+}
+async function checkAnswerStyles(page,vp,reference,knowledge){
+  const ids=await answerPages(page);
+  add(vp,'d23-answer-coverage',JSON.stringify(ids)===JSON.stringify(answerIds),{expected:answerIds,actual:ids});
+  for(const id of ids){
+    await select(page,id);
+    const trigger=page.locator('.slide.active details>summary').filter({hasText:/^核对答案与理由$/});
+    const actual=await answerStyle(trigger);
+    add(vp,'answer-closed-'+id,sameStyle(reference,actual),{reference,actual});
+    if(id==='task-information')await page.screenshot({path:path.join(output,vp+'-D023-answer.png')});
+    await trigger.click();
+    const open=await trigger.evaluate(n=>n.parentElement.open);
+    const expanded=await answerStyle(trigger);
+    add(vp,'answer-open-'+id,open&&sameStyle(reference,expanded),{open,reference,actual:expanded});
+    await trigger.click();
+  }
+  await select(page,'asl-and-break-even');
+  const actual=await style(page,'.slide.active details>summary',['color']);
+  add(vp,'threshold-knowledge-color',actual.color===knowledge.color&&actual.color!==reference.color,{reference:knowledge,actual});
+}
 async function main(){
   fs.mkdirSync(output,{recursive:true});
   const browser=await chromium.launch({headless:true});
@@ -56,7 +106,9 @@ async function main(){
           }
           await page.screenshot({path:path.join(output,vp+'-'+prefix+'-cover.png')});
         }
+        const {reference,knowledge}=await referenceAnswerStyle(page,vp);
         await load(page,D23);
+        await checkAnswerStyles(page,vp,reference,knowledge);
         const count=await page.locator('[data-knowledge-popup]').count();
         add(vp,'support-count',count===Object.keys(keys).length,count);
         for (const [key,id] of Object.entries(keys)){
@@ -64,6 +116,13 @@ async function main(){
           const slide=page.locator('.slide.active');
           const trigger=slide.locator('.d23-support-trigger[popovertarget="d23-support-'+key+'"]');
           const panel=slide.locator('[data-knowledge-popup="'+key+'"]');
+          const actual=await answerStyle(trigger);
+          if(key==='c11'){
+            add(vp,'c11-answer-style',sameStyle(reference,actual),{reference,actual});
+            await page.screenshot({path:path.join(output,vp+'-D023-c11-answer.png')});
+          }else{
+            add(vp,key+'-knowledge-color',actual.color===knowledge.color&&actual.color!==reference.color,{reference:knowledge,actual});
+          }
           const initial=await panel.evaluate(n=>!n.matches(':popover-open')&&getComputedStyle(n).display==='none');
           add(vp,key+'-default-hidden',initial,{});
           const rect=await trigger.boundingBox();
