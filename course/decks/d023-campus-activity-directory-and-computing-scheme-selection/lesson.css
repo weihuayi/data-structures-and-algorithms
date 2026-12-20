@@ -141,6 +141,11 @@
  }
  .deck:not(.reading) [data-page-id="c11-insertion-validation"] .card{padding-block:6px}
 }
+/* Equal columns keep the right-hand lookup costs on one line with wider system fonts. */
+@media screen and (min-width:901px) and (max-width:1100px){
+ .deck:not(.reading) [data-page-id="operation-comparison"] .comparison{grid-template-columns:1fr 1fr}
+ .deck:not(.reading) [data-page-id="operation-comparison"] :is(.dual h3,.d23-lesson > .meta){text-wrap:balance}
+}
 /* Give the graph and comparison table up to 970px on narrow projectors. */
 @media screen and (min-width:901px){
  .deck:not(.reading) .slide:is([data-page-id="asl-and-break-even"],[data-page-id="operation-comparison"]){padding-inline:clamp(14px,50vw - 485px,5.2vw)}
