@@ -154,6 +154,44 @@ async function checkAnswerStyles(page,vp,reference,knowledge){
   await p20.locator('[data-step="reset"]').click();
   add(vp,'p20-reset',await model.locator('.d23-policy').innerText()==='只计关键字比较',{});
 }
+// Check the actual slide viewport, including the two sides of the compact layout boundary.
+async function checkProjectionSizes(page){
+  const slide=page.locator('.slide.active');
+  for(const [width,height] of [[1024,768],[1366,768],[1536,860],[1536,861],[1536,864],
+                               [1600,900],[1600,901],[1920,1080]]){
+    const vp=width+'x'+height;
+    await page.setViewportSize({width,height});
+    async function fits(label,selector){
+      const box=await slide.locator(selector).evaluate(el=>{
+        const main=document.querySelector('main'), view=main.getBoundingClientRect();
+        const r=el.getBoundingClientRect();
+        return {x:main.scrollWidth-main.clientWidth,y:main.scrollHeight-main.clientHeight,
+          visible:r.width>0&&r.height>0&&r.top>=view.top-1&&r.bottom<=view.bottom+1};
+      });
+      add(vp,label,box.x<=1&&box.y<=1&&box.visible,box);
+    }
+    for(const id of ['task-information','c11-insertion-validation','asl-and-break-even']){
+      await select(page,id);
+      const summary=slide.locator('details>summary');
+      await summary.click();
+      await fits(id+'-open','.solution > :last-child');
+      if(id==='asl-and-break-even'){
+        await slide.locator('[data-step="next"]').click();
+        await fits(id+'-writes-open','.solution > :last-child');
+        await slide.locator('[data-step="reset"]').click();
+      }
+      await summary.click();
+    }
+    await select(page,'sorting-cost-counts');
+    for(let round=1;round<=5;round++){
+      if(round>1)await slide.locator('[data-step="next"]').click();
+      await fits('p17-fit-'+round,'.d23-lesson > .meta');
+    }
+    await slide.locator('[data-step="reset"]').click();
+    await select(page,'operation-comparison');
+    await fits('p33-controls','.d23-support-row');
+  }
+}
 async function main(){
   fs.mkdirSync(output,{recursive:true});
   const browser=await chromium.launch({headless:true});
@@ -236,6 +274,11 @@ async function main(){
         add(vp,'equal-panels',panels.length===2&&panels[0].height===panels[1].height&&panels.every(n=>n.borderTopWidth==='4px'&&n.borderTopColor==='rgb(36, 108, 157)'&&n.backgroundColor==='rgb(247, 250, 252)'),panels);
       }finally{await page.close()}
     }
+    const projection=await browser.newPage();
+    try{
+      await load(projection,D23);
+      await checkProjectionSizes(projection);
+    }finally{await projection.close()}
   }finally{await browser.close()}
   const fail=checks.filter(c=>c.status==='fail');
   fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({status:fail.length?'fail':'pass',checks},null,2)+'\n');

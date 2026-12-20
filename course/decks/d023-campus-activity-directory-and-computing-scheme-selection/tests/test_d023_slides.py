@@ -1,11 +1,31 @@
 import unittest,sys,re,subprocess,tempfile
 from pathlib import Path
+import xml.etree.ElementTree as ET
 sys.path.insert(0,str(Path(__file__).resolve().parents[4]/'tools/deck'))
 from build import load_deck,render_document
 from components import contract_checks
 from headers import header_checks
 DECK=Path(__file__).resolve().parents[1];mod=load_deck(DECK)
 IDS='cover outline part-organization activity-records operation-contract record-key-position task-information hash-mapping heap-priority part-ordering lookup-organizations sequential-search-trace binary-search-trace time-range-query sorting-contract insertion-sort sorting-cost-counts c11-insertion-validation repeated-lookup-cost asl-and-break-even ordering-summary part-dynamic-maintenance ordered-array-update bst-avl-recall avl-time-index avl-insert-e07 hash-delete-tombstone min-heap-boundary dual-index-architecture dual-index-update part-cost-and-choice workload-cost-model operation-comparison complexity-conditions static-dynamic-workloads choice-exact-lookup choice-time-range choice-next-activity transfer-literature-catalog summary-and-homework'.split()
+LOOKUP_IDS = (8, 15, 3, 9, 5, 12)
+
+
+def binary_path(ordered, target):
+    """Closed interval, lower middle. Independent of the slide's stored paths."""
+    low, high = 0, len(ordered) - 1
+    path = []
+    while low <= high:
+        mid = (low + high) // 2
+        path.append(ordered[mid])
+        if ordered[mid] == target:
+            return path
+        if ordered[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    raise AssertionError(f'missing target {target}')
+
+
 class Slides(unittest.TestCase):
     def test_page_ids(self):self.assertEqual([p['id'] for p in mod.COURSE.pages],IDS)
     def test_contract(self):
@@ -93,7 +113,6 @@ class Slides(unittest.TestCase):
         self.assertIn(r'6-1=5',mod.SLIDES[16][1])
 
     def test_cost_chart_geometry(self):
-        import xml.etree.ElementTree as ET
         plots = re.findall(r'<svg class="d23-plot".*?</svg>', mod.SLIDES[19][1], re.S)
         self.assertEqual(len(plots), 2)
         for markup, setup, first in zip(plots, (11,23), (10,20)):
@@ -130,6 +149,29 @@ class Slides(unittest.TestCase):
             self.assertAlmostEqual(cost(float(cross.get('cy'))), setup*3, places=3)
             self.assertAlmostEqual(q(float(svg.find('rect[@class="cheaper"]').get('x'))), first)
 
+    def assert_lookup_table(self, table):
+        rows = [[''.join(cell.itertext()).strip() for cell in row.findall('td')]
+                for row in ET.fromstring(table).findall('tr')]
+        ordered = sorted(LOOKUP_IDS)
+        expected = []
+        for i, target in enumerate(LOOKUP_IDS, 1):
+            path = binary_path(ordered, target)
+            expected.append([f'E{target:02d}', str(i), str(len(path)),
+                             '→'.join(f'E{x:02d}' for x in path)])
+        self.assertEqual(rows, expected + [['合计', '21', '14', '']])
+
+    def test_generated_lookup_paths(self):
+        html = (DECK / 'index.html').read_text(encoding='utf-8')
+        page = html.split('data-page-id="repeated-lookup-cost"', 1)[1].split('</section>', 1)[0]
+        table = re.search(r'<tbody>.*?</tbody>', page, re.S).group()
+        self.assert_lookup_table(table)
+
+        # Same target and length, wrong second probe. All numeric totals still agree.
+        wrong = table.replace('E08→E12→E15', 'E08→E09→E15', 1)
+        self.assertNotEqual(wrong, table)
+        with self.assertRaises(AssertionError):
+            self.assert_lookup_table(wrong)
+
     def test_expected_cost_model(self):
         from fractions import Fraction
         body=mod.SLIDES[19][1]
@@ -146,18 +188,11 @@ class Slides(unittest.TestCase):
         self.assertIn(r'q>\frac{66}{7}',derivation)
         self.assertIn(r'q>\frac{138}{7}',derivation)
         # Independently enumerate search depths of the six original IDs.
-        ids=[8,15,3,9,5,12]
-        ordered=sorted(ids)
-        seq=sum(ids.index(x)+1 for x in ids)
-        def binary_count(target):
-            lo,hi,count=0,len(ordered)-1,0
-            while lo<=hi:
-                mid=(lo+hi)//2; count+=1
-                if ordered[mid]==target:return count
-                if ordered[mid]<target:lo=mid+1
-                else:hi=mid-1
-            raise AssertionError('missing ID')
-        delta=Fraction(seq-sum(binary_count(x) for x in ids),len(ids))
+        ids = list(LOOKUP_IDS)
+        ordered = sorted(ids)
+        seq = sum(ids.index(x) + 1 for x in ids)
+        binary = sum(len(binary_path(ordered, x)) for x in ids)
+        delta = Fraction(seq - binary, len(ids))
         self.assertEqual(delta,Fraction(7,6))
         # Independent insertion-sort operation counts, including final array writes.
         a=ids[:]; comparisons=writes=0

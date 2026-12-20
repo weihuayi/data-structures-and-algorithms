@@ -131,6 +131,20 @@
  .deck .slide[data-page-id="asl-and-break-even"]{padding-block:12px}
  .deck [data-page-id="asl-and-break-even"] :is(.kicker,h2){margin-bottom:6px}
 }
+/* Keep the dense projection pages compact when width-based text grows past 860px of height.
+   The slide's auto margins still centre its content when there is room. */
+@media screen and (min-width:901px) and (height > 860px){
+ .deck:not(.reading) .slide:is([data-page-id="task-information"],[data-page-id="sorting-cost-counts"],
+     [data-page-id="c11-insertion-validation"],[data-page-id="operation-comparison"]){
+   padding-block:12px;
+   & :is(.kicker,h2){margin-bottom:6px}
+ }
+ .deck:not(.reading) [data-page-id="c11-insertion-validation"] .card{padding-block:6px}
+}
+/* Give the graph and comparison table up to 970px on narrow projectors. */
+@media screen and (min-width:901px){
+ .deck:not(.reading) .slide:is([data-page-id="asl-and-break-even"],[data-page-id="operation-comparison"]){padding-inline:clamp(14px,50vw - 485px,5.2vw)}
+}
 @media(min-width:901px) and (max-height:860px){
  .deck .slide:is([data-page-id="sorting-contract"],[data-page-id="insertion-sort"],[data-page-id="time-range-query"],[data-page-id="sorting-cost-counts"],[data-page-id="c11-insertion-validation"],[data-page-id="task-information"],[data-page-id="operation-comparison"],[data-page-id="workload-cost-model"]){padding-block:12px}
  .deck :is([data-page-id="sorting-cost-counts"],[data-page-id="c11-insertion-validation"],[data-page-id="task-information"],[data-page-id="operation-comparison"],[data-page-id="workload-cost-model"]) :is(.kicker,h2){margin-bottom:6px}
