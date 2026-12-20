@@ -98,19 +98,61 @@ async function checkAnswerStyles(page,vp,reference,knowledge){
       add(vp,'c11-keyboard-close',!(await result.isVisible()),{});
     }else await trigger.click();
   }
+  await select(page,'sorting-cost-counts');
+  const p17=page.locator('.slide.active'), panel=p17.locator('.tree-step-panel:visible');
+  const expected=[
+    ['E15',1,'08 15 03 09 05 12'], ['E03',0,'03 08 15 09 05 12'],
+    ['E09',2,'03 08 09 15 05 12'], ['E05',1,'03 05 08 09 15 12'],
+    ['E12',4,'03 05 08 09 12 15']
+  ];
+  for(const [i,[key,pos,order]] of expected.entries()){
+    if(i)await p17.locator('[data-step="next"]').click();
+    const actual=await panel.evaluate(el=>({
+      arrays:[...el.querySelectorAll('.seq')].map(arr=>[...arr.querySelectorAll('b')].map(e=>e.textContent.slice(1)).join(' ')),
+      position:Number(el.querySelector('.written small').textContent),
+      record:el.querySelector('.written b').textContent,
+      row:el.querySelector('tbody td b').textContent,
+      prefix:el.querySelectorAll('.sorted,.written').length
+    }));
+    add(vp,'p17-round-'+(i+1),actual.arrays.join('|')===['08 15 03 09 05 12',order,'03 05 08 09 12 15'].join('|')&&
+      actual.record===key&&actual.row==='▶ '+key&&actual.position===pos&&actual.prefix===i+2,actual);
+  }
+  await p17.locator('[data-step="reset"]').click();
+  add(vp,'p17-reset',await panel.locator('.written b').innerText()==='E15',{});
   await select(page,'asl-and-break-even');
   const actual=await style(page,'.slide.active details>summary',['color']);
   add(vp,'threshold-knowledge-color',actual.color===knowledge.color&&actual.color!==reference.color,{reference:knowledge,actual});
   const p20=page.locator('.slide.active'),threshold=p20.locator('details>summary');
-  const model=p20.locator('.d23-cost-table');
+  const model=p20.locator('.tree-step-panel:visible .d23-cost-grid');
   const derivation=p20.locator('details .solution');
-  add(vp,'p20-default-model',await model.isVisible()&&!(await derivation.isVisible())&&await model.locator('tbody tr').count()===2,{});
+  add(vp,'p20-default-model',await model.isVisible()&&!(await derivation.isVisible())&&
+    await p20.locator('.d23-plot').count()===2&&await model.locator('.line-A line, .line-B line').count()===2,{});
   await page.screenshot({path:path.join(output,vp+'-D023-p20-default.png')});
-  await threshold.focus();await page.keyboard.press('Enter');
-  add(vp,'p20-derivation-inline',await model.isVisible()&&await derivation.isVisible()&&await p20.locator('[popover]').count()===0,{});
-  await page.screenshot({path:path.join(output,vp+'-D023-p20-expanded.png')});
-  await threshold.focus();await page.keyboard.press('Enter');
-  add(vp,'p20-derivation-close',!(await derivation.isVisible()),{});
+  for (const [i,first] of [10,20].entries()){
+    if(i)await p20.locator('[data-step="next"]').press('Enter');
+    const graph=await model.evaluate(el=>{
+      const svg=el.querySelector('svg');
+      const box=svg.getBoundingClientRect();
+      const labelsFit=[...svg.querySelectorAll('text')].every(t=>{
+        const r=t.getBoundingClientRect();
+        return r.left>=box.left&&r.right<=box.right&&r.top>=box.top&&r.bottom<=box.bottom;
+      });
+      return {label:svg.getAttribute('aria-label'),labelsFit,axis:svg.querySelector('text').getBoundingClientRect().height,
+        dashed:getComputedStyle(svg.querySelector('.line-B line')).strokeDasharray,
+        formula:el.querySelector('.callout annotation').textContent};
+    });
+    add(vp,'p20-threshold-'+first,graph.label.includes('至少为 '+first+' 时')&&graph.labelsFit&&graph.axis>=15&&
+      graph.dashed!=='none'&&graph.formula==='q\\ge '+first,graph);
+    await threshold.press('Enter');
+    const fits=await page.locator('main').evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1);
+    add(vp,'p20-derivation-inline-'+first,await model.isVisible()&&await derivation.isVisible()&&fits&&await p20.locator('[popover]').count()===0,{fits});
+    await page.screenshot({path:path.join(output,vp+'-D023-p20-expanded-'+first+'.png')});
+    // A transparent strut of a KaTeX fraction must not block pointer access to the summary.
+    await threshold.click();
+    add(vp,'p20-derivation-close-'+first,!(await derivation.isVisible()),{});
+  }
+  await p20.locator('[data-step="reset"]').click();
+  add(vp,'p20-reset',await model.locator('.d23-policy').innerText()==='只计关键字比较',{});
 }
 async function main(){
   fs.mkdirSync(output,{recursive:true});

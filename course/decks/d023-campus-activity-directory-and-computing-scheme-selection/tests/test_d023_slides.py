@@ -52,15 +52,93 @@ class Slides(unittest.TestCase):
         self.assertIn('将预测与实测逐项核对',answer)
         self.assertEqual(body.count('<details'),1)
 
+    def test_terms_and_query_context(self):
+        pages = [b for _, b, _ in mod.SLIDES]
+        for number, body in enumerate(pages, 1):
+            text = re.sub(r'<[^>]*>', '', body)
+            self.assertNotRegex(text, r'(?<![a-zA-Z_])ID(?![a-zA-Z_])')
+            if number != 18:
+                self.assertNotRegex(text, r'(?<![a-zA-Z_])(?:id|start_time)(?![a-zA-Z_])')
+            if number not in (5, 30, 33):
+                self.assertNotRegex(text, r'O[1-6]')
+        for term in ('E08', 'id = 8', '09:00', 'start_time = 540'):
+            self.assertIn(term, pages[17])
+        self.assertIn('如何按活动编号精确查找', pages[10])
+        self.assertNotIn('复合', pages[13])
+        self.assertIn('交换两条 13:00', pages[13])
+        self.assertIn('下标从 0 开始', pages[13])
+        self.assertIn('复合关键字', pages[14])
+        self.assertIn('保留输入次序', pages[14])
+
+    def test_insertion_snapshots(self):
+        # Compute each sorted prefix independently of the shift loop.
+        records = [('E08','09:00'), ('E15','13:00'), ('E03','10:30'),
+                   ('E09','16:00'), ('E05','14:00'), ('E12','13:00')]
+        panels = mod.SLIDES[16][1].split('class="tree-step-panel"')[1:]
+        self.assertEqual(len(panels), 5)
+        for i, html in enumerate(panels, 1):
+            arrays = re.findall(r'<small>(\d+)</small><b>(E\d+)</b><span>(\d\d:\d\d)</span>', html)
+            expected = sorted(records[:i+1]) + records[i+1:]
+            self.assertEqual(arrays, [(str(j), k, t) for state in (records, expected, sorted(records))
+                                      for j, (k, t) in enumerate(state)])
+            self.assertEqual(html.count('class="sorted"'), i)
+            self.assertEqual(html.count('class="written"'), 1)
+            self.assertIn(f'class="written"><small>{expected.index(records[i])}</small><b>{records[i][0]}</b>',html)
+            self.assertIn('▶ ' + records[i][0], html)
+            counts = [list(map(int, re.findall(r'<td>(\d+)</td>', row)))
+                      for row in re.findall('<tr>(.*?)</tr>', html) if '<td>' in row]
+            self.assertEqual(counts, [[1,0,1,1],[2,2,1,3],[2,1,1,2],
+                                      [4,3,1,4],[2,1,1,2],[11,7,5,12]])
+        self.assertIn('仍写回原下标 1', panels[0])
+        self.assertIn(r'6-1=5',mod.SLIDES[16][1])
+
+    def test_cost_chart_geometry(self):
+        import xml.etree.ElementTree as ET
+        plots = re.findall(r'<svg class="d23-plot".*?</svg>', mod.SLIDES[19][1], re.S)
+        self.assertEqual(len(plots), 2)
+        for markup, setup, first in zip(plots, (11,23), (10,20)):
+            svg = ET.fromstring(markup)
+            # Calibrate from the rendered tick labels instead of the plotting helper.
+            xs = {int(t.text): float(t.get('x')) for t in svg.findall('text')
+                  if t.get('text-anchor') == 'middle' and t.text.isdecimal()}
+            # Vertical coordinates come from gridlines, not the text baselines.
+            labels = [int(t.text) for t in svg.findall('text[@text-anchor="end"]')]
+            grid = svg.findall('path[@class="grid"]')
+            self.assertEqual(len(grid), len(labels))
+            ys = {value: float(line.get('d').split()[1].split('H')[0])
+                  for value, line in zip(labels, grid)}
+            def q(x): return (x - xs[0]) * 30 / (xs[30] - xs[0])
+            def cost(y): return (y - ys[0]) * 100 / (ys[100] - ys[0])
+            a, b = svg.findall('g')
+            for line, start, end in [(a.find('line'),0,105), (b.find('line'),setup,setup+70)]:
+                self.assertEqual((q(float(line.get('x1'))), q(float(line.get('x2')))), (0,30))
+                self.assertEqual((cost(float(line.get('y1'))), cost(float(line.get('y2')))), (start,end))
+            self.assertEqual(len(a.findall('circle')), 31)
+            self.assertEqual(len(b.findall('rect')), 31)
+            for i, (dot, square) in enumerate(zip(a.findall('circle'), b.findall('rect'))):
+                self.assertAlmostEqual(q(float(dot.get('cx'))), i)
+                self.assertAlmostEqual(q(float(square.get('x')) + float(square.get('width'))/2), i)
+                ca = cost(float(dot.get('cy')))
+                cb = cost(float(square.get('y')) + float(square.get('height'))/2)
+                self.assertAlmostEqual(ca, 21*i/6)
+                self.assertAlmostEqual(cb, setup + 14*i/6)
+                self.assertEqual(cb < ca, i >= first)
+                if i == 12:
+                    self.assertEqual((round(ca), round(cb)), (42, 39 if setup == 11 else 51))
+            cross = svg.find('circle[@class="intersection"]')
+            self.assertAlmostEqual(q(float(cross.get('cx'))), setup*6/7, places=4)
+            self.assertAlmostEqual(cost(float(cross.get('cy'))), setup*3, places=3)
+            self.assertAlmostEqual(q(float(svg.find('rect[@class="cheaper"]').get('x'))), first)
+
     def test_expected_cost_model(self):
         from fractions import Fraction
         body=mod.SLIDES[19][1]
-        visible,derivation=body.split('<details><summary>查看阈值计算</summary>',1)
+        visible,derivation=body.split('<details><summary>查看阈值计算',1)
         for item in ('数据保持不变','成功查找','等概率','第17页','第19页',
                      '11 次关键字比较','12 次数组元素写入',
-                     'A：原数组顺序查找','B：先排序再折半查找','期望总代价',
+                     'A</b>　原数组顺序查找','B</b>　先排序再折半查找','期望总代价',
                      r'\(21/6=3.5\)',r'\(14/6=\frac{7}{3}\)',
-                     r'\(3.5q\)',r'\(11+\frac{7}{3}q\)',r'\((11+12)+\frac{7}{3}q\)',
+                     r'\(C_A(q)=3.5q\)',r'\(C_B(q)=11+\frac{7}{3}q\)',r'\(C_B(q)=(11+12)+\frac{7}{3}q\)',
                      r'\(q\ge 10\)',r'\(q\ge 20\)','不是运行时间'):
             self.assertIn(item,visible)
         self.assertNotIn('批次',body)
@@ -147,13 +225,13 @@ class Slides(unittest.TestCase):
         self.assertIn('DOI 到 record_id 集合',bodies[38])
     def test_t54_comprehensive_review_clarifications(self):
         bodies=[x[1] for x in mod.SLIDES]
-        self.assertIn('按 id 升序排序',bodies[17])
-        self.assertIn('按 ID 升序排序结果',bodies[39])
+        self.assertIn('按活动编号升序排序',bodies[17])
+        self.assertIn('按活动编号升序排序结果',bodies[39])
         self.assertIn('W 表示工作负载',bodies[31])
         self.assertIn(r'\mathbf C(W;S_0)',bodies[31])
         self.assertIn('代价向量',bodies[31])
-        self.assertIn('最小堆按 ID 定位最坏',bodies[32])
-        self.assertIn('ID→堆位置索引',bodies[32])
+        self.assertIn('最小堆按编号定位最坏',bodies[32])
+        self.assertIn('编号→堆位置索引',bodies[32])
         self.assertIn('橙色结点标出本次左旋涉及',bodies[25])
         self.assertIn('Digital Object Identifier',bodies[38])
         self.assertIn('缺失 DOI 的记录仍进入年份索引',bodies[38])
