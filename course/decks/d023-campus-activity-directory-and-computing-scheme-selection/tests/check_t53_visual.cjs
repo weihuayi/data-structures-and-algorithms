@@ -98,19 +98,99 @@ async function checkAnswerStyles(page,vp,reference,knowledge){
       add(vp,'c11-keyboard-close',!(await result.isVisible()),{});
     }else await trigger.click();
   }
+  await select(page,'sorting-cost-counts');
+  const p17=page.locator('.slide.active'), panel=p17.locator('.tree-step-panel:visible');
+  const expected=[
+    ['E15',1,'08 15 03 09 05 12'], ['E03',0,'03 08 15 09 05 12'],
+    ['E09',2,'03 08 09 15 05 12'], ['E05',1,'03 05 08 09 15 12'],
+    ['E12',4,'03 05 08 09 12 15']
+  ];
+  for(const [i,[key,pos,order]] of expected.entries()){
+    if(i)await p17.locator('[data-step="next"]').click();
+    const actual=await panel.evaluate(el=>({
+      arrays:[...el.querySelectorAll('.seq')].map(arr=>[...arr.querySelectorAll('b')].map(e=>e.textContent.slice(1)).join(' ')),
+      position:Number(el.querySelector('.written small').textContent),
+      record:el.querySelector('.written b').textContent,
+      row:el.querySelector('tbody td b').textContent,
+      prefix:el.querySelectorAll('.sorted,.written').length
+    }));
+    add(vp,'p17-round-'+(i+1),actual.arrays.join('|')===['08 15 03 09 05 12',order,'03 05 08 09 12 15'].join('|')&&
+      actual.record===key&&actual.row==='▶ '+key&&actual.position===pos&&actual.prefix===i+2,actual);
+  }
+  await p17.locator('[data-step="reset"]').click();
+  add(vp,'p17-reset',await panel.locator('.written b').innerText()==='E15',{});
   await select(page,'asl-and-break-even');
   const actual=await style(page,'.slide.active details>summary',['color']);
   add(vp,'threshold-knowledge-color',actual.color===knowledge.color&&actual.color!==reference.color,{reference:knowledge,actual});
   const p20=page.locator('.slide.active'),threshold=p20.locator('details>summary');
-  const model=p20.locator('.d23-cost-table');
+  const model=p20.locator('.tree-step-panel:visible .d23-cost-grid');
   const derivation=p20.locator('details .solution');
-  add(vp,'p20-default-model',await model.isVisible()&&!(await derivation.isVisible())&&await model.locator('tbody tr').count()===2,{});
+  add(vp,'p20-default-model',await model.isVisible()&&!(await derivation.isVisible())&&
+    await p20.locator('.d23-plot').count()===2&&await model.locator('.line-A line, .line-B line').count()===2,{});
   await page.screenshot({path:path.join(output,vp+'-D023-p20-default.png')});
-  await threshold.focus();await page.keyboard.press('Enter');
-  add(vp,'p20-derivation-inline',await model.isVisible()&&await derivation.isVisible()&&await p20.locator('[popover]').count()===0,{});
-  await page.screenshot({path:path.join(output,vp+'-D023-p20-expanded.png')});
-  await threshold.focus();await page.keyboard.press('Enter');
-  add(vp,'p20-derivation-close',!(await derivation.isVisible()),{});
+  for (const [i,first] of [10,20].entries()){
+    if(i)await p20.locator('[data-step="next"]').press('Enter');
+    const graph=await model.evaluate(el=>{
+      const svg=el.querySelector('svg');
+      const box=svg.getBoundingClientRect();
+      const labelsFit=[...svg.querySelectorAll('text')].every(t=>{
+        const r=t.getBoundingClientRect();
+        return r.left>=box.left&&r.right<=box.right&&r.top>=box.top&&r.bottom<=box.bottom;
+      });
+      return {label:svg.getAttribute('aria-label'),labelsFit,axis:svg.querySelector('text').getBoundingClientRect().height,
+        dashed:getComputedStyle(svg.querySelector('.line-B line')).strokeDasharray,
+        formula:el.querySelector('.callout annotation').textContent};
+    });
+    add(vp,'p20-threshold-'+first,graph.label.includes('至少为 '+first+' 时')&&graph.labelsFit&&graph.axis>=15&&
+      graph.dashed!=='none'&&graph.formula==='q\\ge '+first,graph);
+    await threshold.press('Enter');
+    const fits=await page.locator('main').evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1);
+    add(vp,'p20-derivation-inline-'+first,await model.isVisible()&&await derivation.isVisible()&&fits&&await p20.locator('[popover]').count()===0,{fits});
+    await page.screenshot({path:path.join(output,vp+'-D023-p20-expanded-'+first+'.png')});
+    // A transparent strut of a KaTeX fraction must not block pointer access to the summary.
+    await threshold.click();
+    add(vp,'p20-derivation-close-'+first,!(await derivation.isVisible()),{});
+  }
+  await p20.locator('[data-step="reset"]').click();
+  add(vp,'p20-reset',await model.locator('.d23-policy').innerText()==='只计关键字比较',{});
+}
+// Check the actual slide viewport, including the two sides of the compact layout boundary.
+async function checkProjectionSizes(page){
+  const slide=page.locator('.slide.active');
+  for(const [width,height] of [[1024,768],[1366,768],[1536,860],[1536,861],[1536,864],
+                               [1600,900],[1600,901],[1920,1080]]){
+    const vp=width+'x'+height;
+    await page.setViewportSize({width,height});
+    async function fits(label,selector){
+      const box=await slide.locator(selector).evaluate(el=>{
+        const main=document.querySelector('main'), view=main.getBoundingClientRect();
+        const r=el.getBoundingClientRect();
+        return {x:main.scrollWidth-main.clientWidth,y:main.scrollHeight-main.clientHeight,
+          visible:r.width>0&&r.height>0&&r.top>=view.top-1&&r.bottom<=view.bottom+1};
+      });
+      add(vp,label,box.x<=1&&box.y<=1&&box.visible,box);
+    }
+    for(const id of ['task-information','c11-insertion-validation','asl-and-break-even']){
+      await select(page,id);
+      const summary=slide.locator('details>summary');
+      await summary.click();
+      await fits(id+'-open','.solution > :last-child');
+      if(id==='asl-and-break-even'){
+        await slide.locator('[data-step="next"]').click();
+        await fits(id+'-writes-open','.solution > :last-child');
+        await slide.locator('[data-step="reset"]').click();
+      }
+      await summary.click();
+    }
+    await select(page,'sorting-cost-counts');
+    for(let round=1;round<=5;round++){
+      if(round>1)await slide.locator('[data-step="next"]').click();
+      await fits('p17-fit-'+round,'.d23-lesson > .meta');
+    }
+    await slide.locator('[data-step="reset"]').click();
+    await select(page,'operation-comparison');
+    await fits('p33-controls','.d23-support-row');
+  }
 }
 async function main(){
   fs.mkdirSync(output,{recursive:true});
@@ -194,6 +274,11 @@ async function main(){
         add(vp,'equal-panels',panels.length===2&&panels[0].height===panels[1].height&&panels.every(n=>n.borderTopWidth==='4px'&&n.borderTopColor==='rgb(36, 108, 157)'&&n.backgroundColor==='rgb(247, 250, 252)'),panels);
       }finally{await page.close()}
     }
+    const projection=await browser.newPage();
+    try{
+      await load(projection,D23);
+      await checkProjectionSizes(projection);
+    }finally{await projection.close()}
   }finally{await browser.close()}
   const fail=checks.filter(c=>c.status==='fail');
   fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({status:fail.length?'fail':'pass',checks},null,2)+'\n');
