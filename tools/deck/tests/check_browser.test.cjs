@@ -17,6 +17,7 @@ function fixture(body, after = '') {
 }
 const player = `<div class="tree-player" data-tree-player><div class="toolbar"><button data-step="prev">Back</button><button data-step="next">Forward</button><button data-step="reset">Reset</button><span class="tree-step"></span></div><div class="tree-step-panel">One</div><div class="tree-step-panel" hidden>Two</div><div class="tree-step-panel" hidden>Three</div></div>`;
 const task = `<link rel="stylesheet" href="${asset('components.css')}"><div class="course-workspace" data-course-component="task-workspace"><div data-task-input>Required input</div><div class="course-task"><div class="course-prompt" data-task-prompt>Predict</div><details class="course-answer" data-task-answer><summary>Answer</summary><div>Result</div></details></div></div>`;
+const answerPlayer = task.replace('<div>Result</div>', player);
 const support = '<style>@media print{details[data-knowledge-support]>:not(summary){display:none!important}}</style><p data-required-context="premise">Premise stays visible</p><details data-knowledge-support="derivation"><summary data-required-context="trigger">Derivation</summary><div>'+Array.from({length:14},(_,i)=>`<p>Step ${i+1}</p>`).join('')+'</div></details>';
 const popup = '<style>[data-knowledge-popup]{position:fixed;inset:0;margin:auto;width:420px;height:fit-content;background:white;padding:16px;border:1px solid black}@media print{[data-knowledge-popup]{display:none!important}}</style><table><thead><tr><th>Condition</th><th>Method</th></tr></thead><tbody><tr><td><button popovertarget="example" popovertargetaction="show">Condition</button></td><td>Method</td></tr></tbody></table><div id="example" popover="auto" role="dialog" aria-labelledby="example-title" data-knowledge-popup="example"><h3 id="example-title">Example</h3><p>Explanation</p><button autofocus popovertarget="example" popovertargetaction="hide">Close</button></div>';
 const outline = `<ol class="course-outline" data-course-component="outline"><li data-section-id="one"><span class="course-outline-number">01</span><div class="course-outline-topic"><strong>主题</strong><p>核心问题？</p></div><span class="course-outline-pages">2–3 页</span></li></ol>`;
@@ -42,6 +43,12 @@ test('browser checker distinguishes good pages, failures and uncovered interacti
       ['combination', fixture('<div class="columns"><details><summary>A</summary><p>A</p></details><details><summary>B</summary><p>B</p></details></div>'), 'pass', null],
       ['unknown', fixture('<button>New component</button>'), 'incomplete', 'interaction-coverage'],
       ['resource', fixture('<img src="missing-image.png">'), 'fail', 'runtime-and-resources'],
+      ['answer-player', fixture(answerPlayer), 'pass', null],
+      ['answer-player-broken-next', fixture(answerPlayer, `<script>document.querySelector('[data-step="next"]').onclick=e=>e.stopPropagation();</script>`), 'fail', 'step-state'],
+      ['answer-player-hidden', fixture(answerPlayer+'<style>[data-tree-player]{display:none}</style>'), 'fail', 'step-coverage'],
+      ['answer-player-hidden-context', fixture(answerPlayer+'<style>.course-workspace:has(.tree-step-panel:nth-child(3):not([hidden])) [data-task-prompt]{display:none}</style>'), 'fail', 'task-prompt-visible'],
+      ['answer-player-nested', fixture(task.replace('<div>Result</div>','<details><summary>Nested</summary>'+player+'</details>')), 'incomplete', 'step-coverage'],
+      ['answer-player-print-leak', fixture(answerPlayer+'<style>@media print{.deck .course-workspace .course-answer[open]>[data-tree-player]{display:block!important}}</style>'), 'fail', 'disclosed-player-print-hidden'],
       ['task', fixture(`<link rel="stylesheet" href="${asset('components.css')}">${task}`), 'pass', null],
       ['hidden-prompt', fixture(`${task}<style>.course-workspace:has(details[open]) [data-task-prompt]{display:none}</style>`), 'fail', 'task-prompt-visible'],
       ['hidden-condition', fixture(task.replace('Required input', '<p>Input</p><p data-required-context="condition">Nonnegative weights</p>')+'<style>.course-workspace:has(details[open]) [data-required-context]{display:none}</style>'), 'fail', 'review-context-visible'],
@@ -83,6 +90,18 @@ test('browser checker distinguishes good pages, failures and uncovered interacti
       const file = path.join(output, id + '.html'); fs.writeFileSync(file, html);
       const result = await run({decks: [{id, url: pathToFileURL(file).href, slides: 1}], viewports: [[1280,720]], output, screenshots: 'none', playwrightModule: process.env.DECK_PLAYWRIGHT_MODULE, executablePath: process.env.DECK_BROWSER_EXECUTABLE});
       assert.equal(result.status, status, `${id}: ${JSON.stringify(result)}`);
+      if (id === 'answer-player') {
+        const states = result.checks.filter(c => c.check === 'step-state');
+        assert.equal(states.length, 6);
+        assert.ok(states.every(c => c.status === 'pass' && c.state.startsWith('disclosure-1/player-1/')));
+        assert.ok(result.checks.some(c => c.check === 'task-prompt-visible' && c.state.includes('/step-2') && c.status === 'pass'));
+        for (const name of ['disclosed-player-initial-hidden','disclosed-player-print-hidden','disclosed-player-reclosed-hidden'])
+          assert.ok(result.checks.some(c => c.check === name && c.status === 'pass'), name);
+      }
+      if (id === 'answer-player-hidden' || id === 'answer-player-nested')
+        assert.ok(!result.checks.some(c => c.check === 'step-state'), id);
+      if (id === 'answer-player-hidden-context')
+        assert.ok(result.checks.some(c => c.check === 'task-prompt-visible' && c.state.includes('/step-2') && c.status === 'fail'));
       if (check) assert.ok(result.checks.some(c => c.check === check && c.status !== 'pass' && c.page === (check === 'cjk-glyphs' ? 0 : 1)), id);
     }
     const file = path.join(output, 'defaults.html'); fs.writeFileSync(file, fixture('<button>Unadapted interaction</button>'));
@@ -90,6 +109,12 @@ test('browser checker distinguishes good pages, failures and uncovered interacti
     assert.equal(defaults.status, 'pass');
     assert.equal(defaults.scope, 'default-pages');
     assert.ok(!defaults.checks.some(c => c.check === 'step-state' || c.check === 'interaction-coverage' || c.check === 'reading-mode'));
+    const disclosed = path.join(output, 'disclosed-scope.html'); fs.writeFileSync(disclosed, fixture(answerPlayer));
+    for (const scope of ['default-pages','review-context']) {
+      const limited = await run({decks:[{id:scope,url:pathToFileURL(disclosed).href,slides:1}],viewports:[[1280,720]],output,screenshots:'none',scope,playwrightModule:process.env.DECK_PLAYWRIGHT_MODULE,executablePath:process.env.DECK_BROWSER_EXECUTABLE});
+      assert.equal(limited.status,'pass');
+      assert.ok(!limited.checks.some(c => c.check === 'step-state' || c.check.startsWith('disclosed-player-')));
+    }
     const legacy = path.join(output, 'legacy-review.html');
     fs.writeFileSync(legacy, fixture('<button>Outside targeted scope</button><div class="tree-layout"><div class="tree-swap"><div class="tree-preview" data-review-replaceable="The complete process retains the compact input">Compact input</div><details><summary>Full process</summary>'+player+'</details></div><div class="tree-explain"><p data-required-context="question">Original question</p><div class="tree-swap"><div class="tree-preview">Comparison task</div><details><summary>Check</summary><p>Reason</p></details></div></div></div>'));
     const review = await run({decks:[{id:'legacy-review',url:pathToFileURL(legacy).href,slides:1}],viewports:[[1280,720]],output,screenshots:'none',scope:'review-context',playwrightModule:process.env.DECK_PLAYWRIGHT_MODULE,executablePath:process.env.DECK_BROWSER_EXECUTABLE});

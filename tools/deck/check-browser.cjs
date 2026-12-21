@@ -327,38 +327,70 @@ async function run(config) {
             await taskInputs(slide);
             await layout();
           }
+          }
+          // Player coverage inside a single, initially closed task answer is
+          // deferred until that very disclosure is opened through its summary.
           const players = slide.locator('[data-tree-player]');
-          for (let p = 0; p < await players.count(); p++) {
+          const deferred = new Map();
+          const unvisited = new Set();
+          function uncovered(p, reason) {
+            report.checks.push({...location, check:'step-coverage', status:'uncovered',
+              detail:`Player ${p + 1}: ${reason}`});
+          }
+          async function visitPlayer(p, withinAnswer = false) {
             const player = players.nth(p);
             const panels = player.locator(':scope > .tree-step-panel');
             const total = await panels.count();
+            const prefix = withinAnswer ? location.state + '/' : '';
             if (!await player.isVisible()) {
-              report.checks.push({...location, check: 'step-coverage', status: 'uncovered', detail: `Player ${p + 1} hidden behind disclosure`});
-              continue;
+              uncovered(p, 'not visible in its inspection context');
+              return false;
             }
             if (!total || total > 500) {
-              report.checks.push({...location, check: 'step-coverage', status: 'uncovered', detail: `Player ${p + 1}: unsupported state count ${total}`});
-              continue;
+              uncovered(p, `unsupported state count ${total}`);
+              return false;
             }
             const prev = player.locator('[data-step="prev"]'), next = player.locator('[data-step="next"]'), reset = player.locator('[data-step="reset"]');
             async function state(expected) {
               const visible = await panels.evaluateAll(ns => ns.flatMap((n, k) => !n.hidden && getComputedStyle(n).display !== 'none' ? [k] : []));
-              add('step-state', visible.length === 1 && visible[0] === expected && await prev.isDisabled() === (expected === 0) && await next.isDisabled() === (expected === total - 1), `player ${p + 1}: expected ${expected}, visible ${visible}`);
+              // For disclosed players also require actual rendered visibility:
+              // CSS display on the panel alone cannot detect a hidden ancestor.
+              const rendered = withinAnswer ? await Promise.all(Array.from({length:total}, (_, k) => panels.nth(k).isVisible())) : null;
+              const reachable = !withinAnswer || (await player.isVisible() && rendered.filter(Boolean).length === 1 && rendered[expected]);
+              add('step-state', reachable && visible.length === 1 && visible[0] === expected && await prev.isDisabled() === (expected === 0) && await next.isDisabled() === (expected === total - 1), `player ${p + 1}: expected ${expected}, visible ${visible}`);
+              if (withinAnswer) await taskInputs(slide);
               await layout();
             }
             for (let n = 0; n < total; n++) {
-              location.state = `player-${p + 1}/step-${n + 1}`;
+              location.state = `${prefix}player-${p + 1}/step-${n + 1}`;
               await state(n);
               if (n < total - 1) await next.click();
             }
             if (total > 1) {
-              location.state = `player-${p + 1}/back-forward`;
+              location.state = `${prefix}player-${p + 1}/back-forward`;
               await prev.click(); await state(total - 2);
               await next.click(); await state(total - 1);
             }
-            location.state = `player-${p + 1}/reset`;
+            location.state = `${prefix}player-${p + 1}/reset`;
             await reset.click(); await state(0);
+            return true;
           }
+          if (!reviewOnly) for (let p = 0; p < await players.count(); p++) {
+            const player = players.nth(p);
+            const owner = await player.evaluate(el => {
+              const answer = el.closest('details');
+              if (!answer || answer.open || !answer.matches('details[data-task-answer]') ||
+                  answer.parentElement.closest('details') || el.closest('summary')) return -1;
+              return [...el.closest('.slide').querySelectorAll('details')].indexOf(answer);
+            });
+            if (owner >= 0) {
+              location.state = `player-${p + 1}/default`;
+              add('disclosed-player-initial-hidden', !await player.isVisible(), 'Player hidden while its task answer is closed');
+              if (!deferred.has(owner)) deferred.set(owner, []);
+              deferred.get(owner).push(p);
+              unvisited.add(p);
+            } else if (await player.isVisible()) await visitPlayer(p);
+            else uncovered(p, 'hidden behind unsupported disclosure or other content');
           }
           const disclosures = reviewOnly ? slide.locator('[data-task-answer],.answer-workspace details,.tree-swap details,details[data-knowledge-support]') : slide.locator('details');
           for (let d = 0; d < await disclosures.count(); d++) {
@@ -380,6 +412,12 @@ async function run(config) {
             const knowledgeSupport = await detail.getAttribute('data-knowledge-support') !== null;
             const reviewDetail = await detail.evaluate((el,selector) => Boolean(el.closest(selector)), AREAS);
             await layout(teacher);
+            const ownedPlayers = deferred.get(d) || [];
+            if (await detail.getAttribute('open') !== null) for (const p of ownedPlayers) {
+              location.state = `disclosure-${d + 1}`;
+              if (await visitPlayer(p, true)) unvisited.delete(p);
+            }
+            location.state = `disclosure-${d + 1}`;
             const name = await detail.getAttribute('name');
             if (name) add('disclosure-exclusive', await slide.locator('details[open]').evaluateAll((ns, name) => ns.filter(n => n.getAttribute('name') === name).length, name) === 1, name);
             if (teacher || taskAnswer || reviewDetail) {
@@ -389,12 +427,19 @@ async function run(config) {
                 const prompt = detail.locator('..').locator(':scope > [data-task-prompt]');
                 add('task-prompt-print', await prompt.isVisible(), 'Question is restored in print even if the answer was opened');
               }
+              for (const p of ownedPlayers)
+                add('disclosed-player-print-hidden', !await players.nth(p).isVisible(), `Player ${p + 1} hidden in print`);
               await taskInputs(slide,true);
               await page.emulateMedia({media: 'screen'});
             }
             await summary.click();
             add('disclosure-close', await detail.getAttribute('open') === null, 'Closed after inspection');
             await taskInputs(slide);
+            if (ownedPlayers.length) {
+              for (const p of ownedPlayers)
+                add('disclosed-player-reclosed-hidden', !await players.nth(p).isVisible(), `Player ${p + 1} hidden again after closing`);
+              await layout();
+            }
             if (knowledgeSupport) {
               await summary.focus(); await summary.press('Enter');
               add('knowledge-support-keyboard-open', await detail.getAttribute('open') !== null, 'Keyboard opens support');
@@ -402,6 +447,7 @@ async function run(config) {
               add('knowledge-support-keyboard-close', await detail.getAttribute('open') === null, 'Keyboard closes support');
             }
           }
+          for (const p of unvisited) uncovered(p, 'task-answer player was not fully visited');
           const learner = slide.locator('details:not(.teacher-note)');
           const groups = await learner.evaluateAll(ns => [...new Set(ns.map(n => n.getAttribute('name')).filter(Boolean))]);
           for (const group of groups) {
