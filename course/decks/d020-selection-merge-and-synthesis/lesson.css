@@ -266,3 +266,24 @@
 .deck .slide[data-page-id="heap-independent"] .course-input p,
 .deck .slide[data-page-id="heapsort-boundary"] .course-input p,
 .deck .slide[data-page-id="heap-checkpoint"] .course-input p{margin:4px 0}
+
+/* Projection-only recovery of vertical space on the seven known overflow pages.
+   Keep trees, record identities, body fonts and all answer states intact across
+   the height breakpoints; continuous reading and print keep their own layout. */
+@media screen and (min-width:901px){
+ .deck:not(.reading) .slide:is([data-page-id="heap-contract"],[data-page-id="sift-counterexample"],[data-page-id="build-heap"],[data-page-id="heap-independent"],[data-page-id="heapsort-boundary"],[data-page-id="heap-checkpoint"],[data-page-id="radix-stability"]){
+   padding-top:12px;padding-bottom:12px;
+ }
+ .deck:not(.reading) .slide:is([data-page-id="heap-contract"],[data-page-id="sift-counterexample"],[data-page-id="build-heap"],[data-page-id="heap-independent"],[data-page-id="heapsort-boundary"],[data-page-id="heap-checkpoint"],[data-page-id="radix-stability"]) :is(.kicker,h2){
+   margin-bottom:6px;
+ }
+ .deck:not(.reading) .slide[data-page-id="build-heap"] .d20-build-viewer{padding:5px 12px;margin:3px 0}
+ .deck:not(.reading) .slide[data-page-id="build-heap"] .d20-step-label{margin-bottom:3px}
+ .deck:not(.reading) .slide[data-page-id="build-heap"] .d20-buttons{margin:3px 0 0}
+ .deck:not(.reading) .slide[data-page-id="build-heap"] .d20-highlight{padding:6px 17px;margin:4px 0}
+ .deck:not(.reading) .slide[data-page-id="build-heap"] .d20-note{margin:3px 0}
+ .deck:not(.reading) .slide:is([data-page-id="sift-counterexample"],[data-page-id="heap-independent"],[data-page-id="heapsort-boundary"],[data-page-id="heap-checkpoint"]) .d20-task .course-workspace{gap:4px}
+ .deck:not(.reading) .slide:is([data-page-id="sift-counterexample"],[data-page-id="heap-independent"],[data-page-id="heapsort-boundary"],[data-page-id="heap-checkpoint"]) .d20-task .course-input .d20-box{padding:6px 13px;margin:3px 0}
+ .deck:not(.reading) .slide:is([data-page-id="sift-counterexample"],[data-page-id="heap-independent"],[data-page-id="heapsort-boundary"],[data-page-id="heap-checkpoint"]) .d20-task .course-prompt{padding:6px 13px}
+ .deck:not(.reading) .slide:is([data-page-id="sift-counterexample"],[data-page-id="heap-independent"],[data-page-id="heapsort-boundary"],[data-page-id="heap-checkpoint"]) .d20-task .course-answer{margin:3px 0}
+}

@@ -59,7 +59,6 @@ def add(pid,title,body,section,*,goal,activity='观察、解释与讨论',role='
 # 01 / 02 / 03
 add('cover','排序：从局部操作到正确排列',content(
     '<link rel="stylesheet" href="lesson.css">'
-    '<script defer src="prototypes/trace.js"></script><script defer src="lesson.js"></script>'
     '<div class="d19-cover">'
     '<p class="d19-cover-lead">如何把无序记录变成正确的有序排列，并解释算法的正确性与计算代价？</p>'
     '<div class="d19-cover-line"><strong class="d19-cover-label">核心主线</strong>'
@@ -96,10 +95,10 @@ add('sorted-prefix','插入一条新记录，怎样复用已有顺序？',conten
 ),'insertion',goal='明确直接插入排序的动机、定义及前缀与待插入记录',activity='学生预测一轮插入结果')
 add('insertion-trace','暂存记录之后，怎样把更大的记录右移？',content(
     '<p class="d19-lead">已排序前缀 '+L(r'[2,6,7]')+'；下一条记录为 '+L('5')+'。逐步预测需要移动哪些记录。</p>'
-    +'<div class="d19-demo"><div class="d19-demo-top"><strong id="ins-stage">状态 1/5</strong><span id="ins-held">暂存：无</span></div>'
-    +'<div id="ins-array" class="d19-cells" style="--n:5" aria-live="polite">'+arrays([2,6,7,5,1])+'</div>'
-    +'<div id="ins-note" class="d19-highlight" aria-live="polite">下一步暂存待插入记录。</div>'
-    +'<div class="d19-buttons"><button type="button" id="ins-prev">上一步</button><button type="button" id="ins-next">下一步</button><button type="button" id="ins-reset">重置</button></div></div>'
+    +'<div class="d19-demo tree-player" data-tree-player><div class="tree-step-panel"><div class="d19-demo-top"><strong data-d19-field="stage">状态 1/5</strong><span data-d19-field="held">暂存：无</span></div>'
+    +'<div data-d19-field="array" class="d19-cells" style="--n:5" aria-live="polite">'+arrays([2,6,7,5,1])+'</div>'
+    +'<div data-d19-field="note" class="d19-highlight" aria-live="polite">下一步暂存待插入记录。</div>'
+    +'</div><div class="d19-buttons toolbar"><span class="tree-step" role="status" aria-live="polite"></span><button type="button" id="ins-prev" data-step="prev">上一步</button><button type="button" id="ins-next" data-step="next">下一步</button><button type="button" id="ins-reset" data-step="reset">重置</button></div></div>'
     +'<p class="d19-footnote">□ 是逻辑空位，不是数组中的特殊关键字；暂存与数组合起来仍保留全部记录。完成本轮插入后，才形成新的有序前缀。</p>'
 ),'insertion',goal='准确推演暂存、后移、填入的动态执行状态',activity='分步预测、演示、核对')
 add('insertion-invariant','为什么插入后，有序前缀能扩大一条？',content(
@@ -197,11 +196,12 @@ add('pivot-hole','枢轴为什么先暂存？逻辑空位怎样移动？',conten
 ),'quick',goal='解释首枢轴双端空位填补的实际操作语义')
 add('partition-trace','双端扫描如何交替填补逻辑空位？',content(
     box('输入与执行约定',P('输入 '+L('[4,7,2,8,3,6,1]')+'，暂存首记录 '+L('x=4')+'；初始 '+L('low=0')+'、'+L('high=6')+'，空位在左端。两端<strong>交替扫描、填空</strong>；指针相遇时写回枢轴。'))
-    +'<div class="d19-demo"><div class="d19-demo-top"><strong id="quick-stage">暂存枢轴</strong><span id="quick-held">临时枢轴：4</span></div>'
-    +'<div id="quick-array" class="d19-cells" style="--n:7" aria-live="polite"></div>'
-    +'<div id="quick-next-scan" class="d19-next-scan" aria-live="polite">从 high 端向左扫描，寻找需要填补左侧空位的记录。</div>'
-    +'<div id="quick-note" class="d19-highlight" aria-live="polite">观察扫描与逻辑空位的移动。</div>'
-    +'<div class="d19-buttons"><button id="quick-prev" type="button">上一步</button><button id="quick-next" type="button">下一步</button><button id="quick-reset" type="button">重置</button></div></div>'
+    +'<div class="d19-demo tree-player" data-tree-player><div class="tree-step-panel"><div class="d19-demo-top"><strong data-d19-field="stage">暂存枢轴</strong><span data-d19-field="held">临时枢轴：4</span></div>'
+    +'<div data-d19-field="array" class="d19-cells" style="--n:7" aria-live="polite"></div>'
+    +'<div data-d19-field="next-scan" class="d19-next-scan" aria-live="polite">从 high 端向左扫描，寻找需要填补左侧空位的记录。</div>'
+    +'<div data-d19-field="note" class="d19-highlight" aria-live="polite">观察扫描与逻辑空位的移动。</div>'
+    +'</div><div class="d19-buttons toolbar"><span class="tree-step" role="status" aria-live="polite"></span><button id="quick-prev" data-step="prev" type="button">上一步</button><button id="quick-next" data-step="next" type="button">下一步</button><button id="quick-reset" data-step="reset" type="button">重置</button></div></div>'
+    +'<script src="prototypes/trace.js"></script><script src="lesson.js"></script>'
 ),'quick',goal='准确执行 Partition 的交替扫描和空位搬移过程',activity='教师分步演示、学生预测下一步')
 add('partition-result','一次划分完成后，什么结论已经成立？',content(
     box('第一次 Partition 的结果',arrays([1,3,2,4,8,6,7],marked=[3])
