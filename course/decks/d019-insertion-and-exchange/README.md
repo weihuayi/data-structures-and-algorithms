@@ -72,7 +72,7 @@ gcc -std=c11 -Wall -Wextra -Werror -pedantic code/sorting_demo.c -o sorting_demo
 ## 六、工程事实与证据边界
 
 - `slides.py` 唯一维护正式 34 页注册，`index.html` 仅由课程构建器生成，不能手工改生成 HTML；根据实际需要使用 `CourseDeck`、`Section` 和 `task_workspace`。
-- `lesson.css`、`lesson.js` 仅负责 D019 特有布局和播放器；算法轨迹引擎复用 `prototypes/trace.js`，其纯计算状态须通过独立测试，不因页面显示结果就认为正确。
+- `lesson.css`、`lesson.js` 仅负责 D019 特有布局与状态面板表达；前进、后退、重置由公共分步播放器负责。算法轨迹引擎复用 `prototypes/trace.js`，其纯计算状态须通过独立测试，不因页面显示结果就认为正确。
 - 原型 `prototypes/` 是历史设计验证证据，不是本次新主例的现行教学状态源。当前正式 `insertion-trace`、`partition-independent`、`mechanism-map` 的页面 ID 不变，因插入新的希尔排序稳定性页，其后两页的实际页码顺延为 24、30；内容均以 `slides.py` 为准。
 - 按[六方面课程共性](../../../docs/design/deck-contract.md)检查教学目标、课程连续、表达、视觉、交互和制作验证；浏览器核对默认、分步及展开态；教师审阅、课堂实施、真实学习表现与 AI/机器检查严格区分。
 
