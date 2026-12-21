@@ -82,3 +82,14 @@
 /* R1: keep each local command intact at both projection sizes. */
 .deck [data-page-id="summary-and-homework"] .d24-commands{display:flex;gap:14px;flex-wrap:wrap;margin:3px 0}
 .deck [data-page-id="summary-and-homework"] .d24-commands code{white-space:nowrap;background:#f7fafc;border:1px solid #c5d9e7;border-radius:4px;padding:2px 10px;font-size:clamp(19px,1.55vw,24px)}
+
+/* R2: reserve vertical space on the compact projection, not by shrinking text. */
+@media screen and (min-width:901px) and (max-height:760px){
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-panel{padding-block:5px;margin-block:4px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-panel+.d24-panel{margin-top:4px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-panel p{margin-block:2px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-closure-line{margin-bottom:5px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-meta{margin-block:4px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-commands{margin-block:2px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] h2{margin-bottom:16px}
+}
