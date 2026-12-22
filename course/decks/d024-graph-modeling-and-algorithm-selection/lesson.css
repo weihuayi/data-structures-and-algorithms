@@ -1,0 +1,95 @@
+/* D024 local composition only. D023/D022 cover and closing visual grammar;
+   course navigation, graph drawing, task disclosures and player are unmodified shared components. */
+.deck .slide[data-page-id="cover"]{padding-top:clamp(20px,5vh,70px)}
+.deck .d24-cover{max-width:1250px;display:grid;gap:16px}
+.deck .d24-cover-lead{font-size:clamp(28px,2.2vw,36px);line-height:1.38;font-weight:650;color:#204e73;margin:0}
+.deck .d24-cover-line{border-left:6px solid #246c9d;background:#eaf3fb;padding:12px 18px;border-radius:4px;display:grid;gap:5px;margin:8px 0;color:#204e73;font-size:clamp(22px,1.75vw,28px);font-weight:650;line-height:1.5}
+.deck .d24-cover-line strong{font-size:clamp(21px,1.75vw,27px);color:#225b84;font-weight:750}
+.deck .d24-lesson p{font-size:clamp(22px,1.75vw,29px);line-height:1.35;margin:7px 0}
+.deck .d24-lesson .d24-meta{font-size:clamp(18px,1.45vw,23px);line-height:1.35;color:#526e81;margin:6px 0}
+.deck .d24-lesson .d24-compact{font-size:clamp(21px,1.6vw,25px);margin:4px 0}
+.deck .d24-cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:center}
+.deck .d24-cols>*{min-width:0}
+.deck .d24-panel{border:1px solid #c5d9e7;border-top:4px solid #246c9d;background:#f7fafc;border-radius:7px;padding:8px 12px;min-width:0}
+.deck .d24-panel h3{font-size:clamp(21px,1.75vw,28px);line-height:1.3;color:#204e73;margin:0 0 4px}
+.deck .d24-panel p{margin:3px 0}
+.deck .d24-call{font-size:clamp(22px,1.75vw,28px);line-height:1.35;background:#eaf3fb;border-left:5px solid #246c9d;border-radius:4px;padding:8px 12px;margin:7px 0}
+.deck .d24-table th,.deck .d24-table td{font-size:clamp(20px,1.6vw,26px);line-height:1.22;padding:5px 7px;vertical-align:middle}
+.deck .d24-table th{background:#eef4f9;color:#204e73;font-weight:650}
+.deck .d24-table td:not(:first-child),.deck .d24-table th:not(:first-child){text-align:center}
+.deck .d24-lesson .graph-figure svg{height:auto;max-height:260px;display:block}
+.deck .d24-lesson .graph-figure figcaption{font-size:clamp(19px,1.45vw,23px);line-height:1.35;margin-top:5px}
+.deck .d24-lesson .course-workspace{align-items:start}
+.deck .d24-lesson .course-workspace-stacked{gap:6px}
+.deck [data-page-id="compare-key-update"] .d24-cols{grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);gap:16px}
+.deck [data-page-id="compare-key-update"] .course-input>.d24-cols:nth-child(1) .graph-figure svg{max-height:205px}
+.deck [data-page-id="compare-key-update"] .course-input>.d24-cols:nth-child(1){margin-bottom:8px}
+.deck [data-page-id="compare-key-update"] .d24-table td:first-child{white-space:nowrap}
+.deck [data-page-id="compare-key-update"] .course-input .d24-cols:last-child{margin-top:6px}
+.deck .d24-kstate .d24-cols{grid-template-columns:1fr;gap:4px}
+.deck .d24-kstate .graph-figure svg{max-height:220px}
+.deck .d24-state-title{font-weight:700;color:#204e73}
+.deck .d24-closing .d24-panel{border:0;border-left:6px solid #246c9d;background:#eaf3fb;border-radius:4px;padding:8px 18px;margin:6px 0}
+.deck .d24-closing .d24-closure-line{font-weight:650;margin:0 0 8px}
+@media(max-width:900px){.deck .d24-cols,.deck [data-page-id="compare-key-update"] .d24-cols{grid-template-columns:1fr}}
+/* T4-V: compact only the compared rules, with no global font reduction. */
+.deck [data-page-id="compare-key-update"] .course-input>.d24-cols:nth-child(1) .graph-figure svg{max-height:193px}
+.deck [data-page-id="compare-key-update"] .d24-table th,.deck [data-page-id="compare-key-update"] .d24-table td{padding:4px 6px}
+.deck [data-page-id="compare-key-update"] .course-input .d24-panel{padding:6px 10px}
+.deck [data-page-id="compare-key-update"] .course-prompt>p{margin:4px 0}
+
+.deck [data-page-id="compare-key-update"] .d24-rule-strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:3px 10px;background:#eaf3fb;border-left:5px solid #246c9d;border-radius:4px}
+.deck [data-page-id="compare-key-update"] .d24-rule-strip p{margin:2px 0}
+.deck [data-page-id="compare-key-update"] .d24-rule-strip b{color:#204e73}
+.deck [data-page-id="compare-key-update"] .course-input>.d24-cols:nth-child(1){margin-bottom:3px}
+@media(max-width:900px){.deck [data-page-id="compare-key-update"] .d24-rule-strip{grid-template-columns:1fr;gap:4px}}
+/* T4-V disclosure: preserve the two-column input/prompt; give review the full
+   projection width after opening, without moving or replacing the input. */
+@media screen and (min-width:901px){
+  .deck :is([data-page-id="kruskal-reject"],[data-page-id="transfer"]) .course-workspace:has(.course-answer[open])>.course-task{display:contents}
+  .deck :is([data-page-id="kruskal-reject"],[data-page-id="transfer"]) .course-workspace:has(.course-answer[open]) .course-answer{grid-column:1/-1;margin-top:0}
+  .deck [data-page-id="kruskal-reject"] .d24-kstate .d24-cols{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:center}
+}
+/* T5 local composition: two-column default, supplemental answers full-width. */
+.deck .d24-lesson .d24-support{margin:7px 0;padding:8px 12px}
+.deck .d24-lesson .d24-panel + .d24-panel{margin-top:7px}
+.deck .d24-lesson pre{font-size:clamp(17px,1.45vw,22px);line-height:1.32;margin:7px 0;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.deck .d24-lesson a{color:#12649d;text-decoration:underline;text-underline-offset:3px}
+.deck .d24-lesson [data-tree-player] .tree-step-panel table{margin:4px 0}
+.deck [data-page-id="compare-traces"] .d24-cols .graph-figure svg{max-height:170px}
+.deck [data-page-id="compare-traces"] .tree-step-panel .d24-table th,.deck [data-page-id="compare-traces"] .tree-step-panel .d24-table td{padding:4px 6px}
+.deck [data-page-id="kruskal-components"] .d24-kstate .d24-cols{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}
+.deck [data-page-id="kruskal-components"] .d24-kstate .graph-figure svg{max-height:210px}
+.deck [data-page-id="kruskal-components"] .tree-step-panel p{margin:3px 0}
+.deck [data-page-id="complexity-conditions"] .d24-table th,.deck [data-page-id="complexity-conditions"] .d24-table td{padding:5px 8px}
+@media screen and (min-width:901px){
+  .deck :is([data-page-id="goal-diagnosis"],[data-page-id="bfs-layer"],[data-page-id="dijkstra-update"],[data-page-id="closure-predict"],[data-page-id="c11-predict-run"]) .course-workspace:has(.course-answer[open])>.course-task{display:contents}
+  .deck :is([data-page-id="goal-diagnosis"],[data-page-id="bfs-layer"],[data-page-id="dijkstra-update"],[data-page-id="closure-predict"],[data-page-id="c11-predict-run"]) .course-workspace:has(.course-answer[open]) .course-answer{grid-column:1/-1;margin-top:0}
+}
+@media(max-width:900px){.deck [data-page-id="kruskal-components"] .d24-kstate .d24-cols{grid-template-columns:1fr}}
+/* T5 V1: align comparable panels and make their diagram sizes identical. */
+.deck :is([data-page-id="dfs-bfs"],[data-page-id="spt-versus-mst"]) .d24-cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.deck :is([data-page-id="dfs-bfs"],[data-page-id="spt-versus-mst"]) .d24-cols>.d24-panel{margin-top:0}
+.deck :is([data-page-id="dfs-bfs"],[data-page-id="spt-versus-mst"]) .graph-figure svg{max-height:182px}
+.deck :is([data-page-id="dfs-bfs"],[data-page-id="spt-versus-mst"]) .d24-panel p{margin:2px 0}
+.deck [data-page-id="compare-traces"] .d24-cols{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+.deck [data-page-id="compare-traces"] .d24-cols .graph-figure svg{max-height:205px}
+.deck [data-page-id="kruskal-components"] .d24-kstate .graph-figure svg{max-height:182px}
+.deck [data-page-id="kruskal-components"] .d24-lesson p{margin:4px 0}
+@media print{.deck .d24-support>:not(summary){display:none!important}}
+@media(max-width:900px){.deck :is([data-page-id="dfs-bfs"],[data-page-id="spt-versus-mst"],[data-page-id="compare-traces"]) .d24-cols{grid-template-columns:1fr}}
+
+/* R1: keep each local command intact at both projection sizes. */
+.deck [data-page-id="summary-and-homework"] .d24-commands{display:flex;gap:14px;flex-wrap:wrap;margin:3px 0}
+.deck [data-page-id="summary-and-homework"] .d24-commands code{white-space:nowrap;background:#f7fafc;border:1px solid #c5d9e7;border-radius:4px;padding:2px 10px;font-size:clamp(19px,1.55vw,24px)}
+
+/* R2: reserve vertical space on the compact projection, not by shrinking text. */
+@media screen and (min-width:901px) and (max-height:760px){
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-panel{padding-block:5px;margin-block:4px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-panel+.d24-panel{margin-top:4px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-panel p{margin-block:2px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-closure-line{margin-bottom:5px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-closing .d24-meta{margin-block:4px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] .d24-commands{margin-block:2px}
+  body.deck:not(.reading) [data-page-id="summary-and-homework"] h2{margin-bottom:16px}
+}
