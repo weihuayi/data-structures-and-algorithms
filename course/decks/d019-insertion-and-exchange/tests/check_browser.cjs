@@ -1,18 +1,54 @@
-/* Full-deck, D019-specific all-page + custom-interaction regression. */
+/* Full-deck regression plus independent semantics of every D019 player frame. */
 'use strict';
-const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../../../../');
 const dir=path.resolve(__dirname,'..');
 const modulePath=process.env.DECK_PLAYWRIGHT_MODULE||path.join(root,'tools/deck/node_modules/playwright');
 const {chromium}=require(modulePath);
-const source=fs.readFileSync(path.join(dir,'index.html'),'utf8');
-function embed(html){
- return html.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,f)=>`<style>${fs.readFileSync(path.resolve(dir,f),'utf8')}</style>`)
- .replace(/<script(?: defer)? src="([^"]+)"><\/script>/g,(_,f)=>`<script>${fs.readFileSync(path.resolve(dir,f),'utf8')}</script>`);
+const url=pathToFileURL(path.join(dir,'index.html')).href;
+// Independent expected states: not obtained from the JS trace or its renderer.
+const cases=[
+ {id:'insertion-trace',prefix:'ins',frames:[[2,6,7,5,1],[2,6,7,null,1],[2,6,null,7,1],[2,null,6,7,1],[2,5,6,7,1]],
+  holes:[-1,3,2,1,-1],names:['初始状态','暂存记录','记录 7 右移','记录 6 右移','插入完成'],
+  held:['暂存：无','暂存 x=5','暂存 x=5','暂存 x=5','暂存：无'],
+  notes:['前缀已经有序','原位置成为逻辑空位','空位左移至下标 2','空位左移至下标 1','前 4 条记录有序']},
+ {id:'partition-trace',prefix:'quick',frames:[[null,7,2,8,3,6,1],[1,7,2,8,3,6,null],[1,null,2,8,3,6,7],[1,3,2,8,null,6,7],[1,3,2,null,8,6,7],[1,3,2,4,8,6,7]],
+  holes:[0,6,1,4,3,-1],pointers:[[0,6],[1,6],[1,5],[2,4],[3,3],[3,3]],
+  names:['暂存枢轴','从右向左搬移并推进左指针','从左向右搬移并退回右指针','从右向左搬移并推进左指针','从左向右搬移并退回右指针','枢轴归位'],
+  scan:['空位在 low','空位在 high','空位在 low','空位在 high','low = high','划分完成']}
+];
+async function checkFrame(page,c,step,projection){
+ const player=page.locator(`[data-page-id="${c.id}"] [data-tree-player]`);
+ const panels=player.locator(':scope > .tree-step-panel');
+ assert.equal(await panels.count(),c.frames.length,'frame count');
+ const visible=await panels.evaluateAll(ns=>ns.flatMap((n,i)=>!n.hidden&&getComputedStyle(n).display!=='none'?[i]:[]));
+ assert.deepEqual(visible,[step],'exactly the expected frame visible');
+ const panel=panels.nth(step),field=name=>panel.locator(`[data-d19-field="${name}"]`);
+ const cells=field('array').locator('.d19-cell');
+ const values=await cells.locator('strong').allTextContents();
+ assert.deepEqual(values,c.frames[step].map(v=>v===null?'□':String(v)),'frame values');
+ assert.deepEqual(await cells.locator('.d19-index').allTextContents(),values.map((_,i)=>String(i)),'array indices');
+ assert.deepEqual(await cells.evaluateAll(ns=>ns.flatMap((n,i)=>n.classList.contains('d19-hole')?[i]:[])),c.holes[step]===-1?[]:[c.holes[step]],'logical hole');
+ assert.equal(await field('stage').innerText(),`状态 ${step+1}/${c.frames.length} · ${c.names[step]}`);
+ assert.equal(await player.locator('.tree-step').textContent(),`步骤 ${step+1} / ${c.frames.length}`);
+ if(c.pointers){
+  const [low,high]=c.pointers[step];
+  assert.deepEqual(await cells.evaluateAll(ns=>ns.flatMap((n,i)=>n.querySelector('.d19-pointer')?[[i,n.querySelector('.d19-pointer').textContent]]:[])),low===high?[[low,'low = high']]:[[low,'low'],[high,'high']],'low/high positions');
+  assert.equal(await field('held').innerText(),step===c.frames.length-1?`枢轴已写回下标 ${low}`:`暂存枢轴 4；low=${low}，high=${high}`);
+  assert((await field('next-scan').innerText()).includes(c.scan[step]),'next scan direction');
+  assert((await field('note').innerText()).includes(step===0?'逻辑空位':step===c.frames.length-1?'各自仍需排序':'检查点'),'partition explanation');
+ }else{
+  assert.equal(await field('held').innerText(),c.held[step]);
+  assert((await field('note').innerText()).includes(c.notes[step]),'insertion explanation');
+ }
+ assert.equal(await player.locator('[data-step="prev"]').isDisabled(),step===0);
+ assert.equal(await player.locator('[data-step="next"]').isDisabled(),step===c.frames.length-1);
+ assert.equal(await player.locator('[data-step="reset"]').isDisabled(),false);
+ const geom=await page.evaluate(()=>{const m=document.querySelector('main');return [m.scrollWidth-m.clientWidth,m.scrollHeight-m.clientHeight]});
+ assert(geom[0]<=2&&(!projection||geom[1]<=2),`frame overflow ${c.id} step ${step}: ${geom}`);
 }
-const html=embed(source);
 const viewportSet=[[1024,768],[1280,720],[1366,768],[1440,900],[2048,1107]];
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.DECK_BROWSER_EXECUTABLE||undefined});
@@ -20,7 +56,8 @@ const viewportSet=[[1024,768],[1280,720],[1366,768],[1440,900],[2048,1107]];
   for(const [width,height] of viewportSet){
    const page=await browser.newPage({viewport:{width,height}});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.setContent(html,{waitUntil:'load'});
+   await page.goto(url,{waitUntil:'load'});
+   await page.evaluate(()=>document.fonts.ready);
    const total=34; assert.equal(await page.locator('.slide').count(),total);
    for(let i=0;i<total;i++){
     await page.selectOption('#slide-select',String(i));
@@ -67,26 +104,44 @@ const viewportSet=[[1024,768],[1280,720],[1366,768],[1440,900],[2048,1107]];
     assert(dims[0]<=dims[1]+2,`expanded horizontal overflow ${pid}`);
     await a.locator('summary').click();
    }
-   await page.selectOption('#slide-select',String(await page.locator('.slide').evaluateAll(nodes=>nodes.findIndex(n=>n.dataset.pageId==='insertion-trace'))));
-   for(let i=0;i<4;i++)await page.click('#ins-next');
-   assert.match(await page.locator('#ins-stage').innerText(),/5\/5/);
-   assert.equal((await page.locator('#ins-array strong').allInnerTexts()).join(','),'2,5,6,7,1');
-   await page.click('#ins-reset');assert.match(await page.locator('#ins-stage').innerText(),/1\/5/);
-   await page.selectOption('#slide-select',String(await page.locator('.slide').evaluateAll(nodes=>nodes.findIndex(n=>n.dataset.pageId==='partition-trace'))));
-   const scanStages=['空位在 low','空位在 high','空位在 low','空位在 high','low = high','划分完成'];
-   for(let i=0;i<scanStages.length;i++){
-     assert((await page.locator('#quick-next-scan').innerText()).includes(scanStages[i]),`next scan stage ${i}`);
-     if(i===0)assert.equal(await page.locator('#quick-array .d19-pointer').count(),2);
-     if(i===4)assert.match(await page.locator('#quick-array .d19-pointer').innerText(),/low = high/);
-     if(i<scanStages.length-1)await page.click('#quick-next');
+   const projection=[[1280,720],[1440,900],[2048,1107]].some(([w,h])=>w===width&&h===height);
+   for(const c of cases){
+    await page.selectOption('#slide-select',String(await page.locator('.slide').evaluateAll((nodes,id)=>nodes.findIndex(n=>n.dataset.pageId===id),c.id)));
+    const player=page.locator(`[data-page-id="${c.id}"] [data-tree-player]`);
+    const controls=act=>player.locator(`[data-step="${act}"]`);
+    for(let i=0;i<c.frames.length;i++){
+     await checkFrame(page,c,i,projection);
+     if(i+1<c.frames.length)await controls('next').click();
+    }
+    // Inspect each reverse transition, then exercise forward and reset.
+    for(let i=c.frames.length-2;i>=0;i--){await controls('prev').click();await checkFrame(page,c,i,projection);}
+    await controls('next').click();await checkFrame(page,c,1,projection);
+    await controls('reset').click();await checkFrame(page,c,0,projection);
+    await page.emulateMedia({media:'print'});
+    assert(await player.locator('.tree-step-panel[hidden]').evaluateAll(ns=>ns.length>0&&ns.every(x=>getComputedStyle(x).display==='none')),'hidden steps in print');
+    await page.emulateMedia({media:'screen'});
+    // Negative fixtures: prove the independent frame checks reject a missing
+    // state, corrupt visible data, and a broken disabled boundary.
+    if(width===1280&&height===720){
+     const last=player.locator(':scope > .tree-step-panel').last();
+     await last.evaluate(e=>{e.parentNode.__removedFrame=e;e.remove()});
+     await assert.rejects(()=>checkFrame(page,c,0,projection),/frame count/);
+     await player.evaluate(e=>e.insertBefore(e.__removedFrame,e.querySelector('.toolbar')));
+     const firstKey=player.locator('.tree-step-panel:not([hidden]) .d19-cell strong').first();
+     const key=await firstKey.textContent();
+     await firstKey.evaluate(e=>e.textContent='999');
+     await assert.rejects(()=>checkFrame(page,c,0,projection),/frame values/);
+     await firstKey.evaluate((e,value)=>e.textContent=value,key);
+     await controls('prev').evaluate(e=>e.disabled=false);
+     await assert.rejects(()=>checkFrame(page,c,0,projection));
+     await controls('prev').evaluate(e=>e.disabled=true);
+     await checkFrame(page,c,0,projection);
+    }
    }
-   assert.equal((await page.locator('#quick-array strong').allInnerTexts()).join(','),'1,3,2,4,8,6,7');
-   await page.click('#quick-reset');
-   assert.equal(await page.locator('#quick-array strong').first().innerText(),'□');
-   assert.match(await page.locator('#quick-next-scan').innerText(),/空位在 low/);
+   assert.equal(await page.locator('[id]').evaluateAll(ns=>ns.length-new Set(ns.map(n=>n.id)).size),0,'duplicate DOM IDs');
    assert.deepEqual(errors,[]);
    await page.close();
-   console.log(`PASS D019 browser: ${width}x${height}; 34 default pages, 5 tasks, both custom players`);
+   console.log(`PASS D019 browser: ${width}x${height}; 34 default pages, 5 tasks, both shared players, all forward/reverse frames and reset`);
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

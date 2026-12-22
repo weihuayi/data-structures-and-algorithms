@@ -1,5 +1,6 @@
 """D019 independent C11 and formal teaching-source regression tests."""
 import re
+import copy
 from html.parser import HTMLParser
 import subprocess
 import sys
@@ -66,8 +67,24 @@ class D019ContentTests(unittest.TestCase):
         self.assertEqual(failures,[])
 
     def test_dynamic_trace_assets_and_roles(self):
-        self.assertIn('prototypes/trace.js',self.bodies['cover'])
-        self.assertIn('lesson.js',self.bodies['cover'])
+        html,_=render_document(DECK)
+        trace='<script src="prototypes/trace.js"></script>'
+        adapter='<script src="lesson.js"></script>'
+        self.assertEqual(html.count(trace),1)
+        self.assertEqual(html.count(adapter),1)
+        self.assertLess(html.index('id="quick-reset"'),html.index(trace))
+        self.assertLess(html.index(trace),html.index(adapter))
+        self.assertLess(html.index(adapter),html.index('/deck.js"></script>'))
+        for pid,prefix in (('insertion-trace','ins'),('partition-trace','quick')):
+            body=self.bodies[pid]
+            self.assertEqual(body.count('data-tree-player'),1)
+            self.assertEqual(body.count('class="tree-step-panel"'),1)
+            self.assertIn('class="d19-buttons toolbar"',body)
+            self.assertIn('class="tree-step"',body)
+            for action in ('prev','next','reset'):
+                self.assertIn(f'id="{prefix}-{action}" data-step="{action}"',body)
+            for field in ('stage','held','array','note'):
+                self.assertIn(f'data-d19-field="{field}"',body)
         for pid in ('stability-task','insertion-independent','bubble-stop-task','partition-independent','cost-diagnosis'):
             body=self.bodies[pid]
             self.assertIn('data-course-component="task-workspace"',body)
@@ -77,6 +94,32 @@ class D019ContentTests(unittest.TestCase):
             self.assertIn(text,self.bodies['insertion-trace'])
         for text in ('id="quick-prev"','id="quick-next"','id="quick-reset"'):
             self.assertIn(text,self.bodies['partition-trace'])
+
+    def test_standard_scope_rejects_incomplete_or_vacuous_evidence(self):
+        sys.path.insert(0,str(DECK/'tests'))
+        from check_shared_scope import validate_report, DECK as SLUG, STATES, VIEWPORTS
+        checks=[]
+        for page,total in STATES.items():
+            states=[f'player-1/step-{i+1}' for i in range(total)]+['player-1/back-forward']*2+['player-1/reset']
+            for viewport in VIEWPORTS:
+                for state in states:
+                    for kind in ('step-state','projection-layout'):
+                        checks.append(dict(deck=SLUG,page=page,viewport=viewport,state=state,check=kind,status='pass'))
+        report=dict(status='pass',mode='full',contextChecks=[dict(status='pass')],
+                    decks=[dict(deck=SLUG,checks=[dict(status='pass')])],
+                    browser=dict(status='pass',scope='full',checks=checks))
+        validate_report(report,0)
+        for code in (1,2):
+            with self.assertRaises(ValueError):validate_report(report,code)
+        for status in ('fail','uncovered'):
+            broken=copy.deepcopy(report);broken['browser']['checks'][0]['status']=status
+            with self.assertRaises(ValueError):validate_report(broken,0)
+        broken=copy.deepcopy(report);broken['browser']['checks'].pop()
+        with self.assertRaises(ValueError):validate_report(broken,0)
+        broken=copy.deepcopy(report);broken['browser']['checks']=[]
+        with self.assertRaises(ValueError):validate_report(broken,0)
+        broken=copy.deepcopy(report);broken['browser']['scope']='default-pages'
+        with self.assertRaises(ValueError):validate_report(broken,0)
 
     def test_official_homework_is_single_source(self):
         tasks=[slide for page,slide in zip(self.m.COURSE.pages,self.m.SLIDES) if page['id']=='homework']
@@ -144,7 +187,7 @@ class D019ContentTests(unittest.TestCase):
         self.assertIn('空位在哪一端',self.bodies['pivot-hole'])
         self.assertIn('从另一端',self.bodies['pivot-hole'])
         self.assertIn('两端',self.bodies['partition-trace'])
-        self.assertIn('id="quick-next-scan"',self.bodies['partition-trace'])
+        self.assertIn('data-d19-field="next-scan"',self.bodies['partition-trace'])
         self.assertIn('初始',self.bodies['partition-independent'])
         self.assertIn('当前空位',self.bodies['partition-independent'])
         self.assertIn('扫描跳过',self.bodies['partition-invariant'])
