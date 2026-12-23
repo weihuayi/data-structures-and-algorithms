@@ -13,6 +13,10 @@ def run():
     assert ds[3]==dict(used=('S','B','C'),val=(0,6,2,4,6),parent=(None,'S','S','B','C'))
     assert ps[3]==dict(used=('S','B','C'),val=(0,3,2,2,2),parent=(None,'C','S','B','C'))
     assert ds[4]['used'][-1]=='A' and ps[4]['used'][-1]=='T'
+    # Equal edge weights do not imply multiple optimal trees (homework vs p23).
+    for edges, optimum, count in ((E, 9, 1), (H, 7, 1), (K, 6, 2)):
+        costs = [w for _, w in spanning_trees(V, edges)]
+        assert (min(costs), costs.count(optimum)) == (optimum, count)
     # Independent path enumeration; final distances and shortest-path tree semantics.
     assert ds[-1]['val']==tuple(min(w for path,w in paths(V,E,'S',v)) for v in V)
     assert min(w for _,w in spanning_trees(V,E))==sum(ps[-1]['val'])==9

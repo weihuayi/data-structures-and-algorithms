@@ -106,7 +106,7 @@ exercise('bfs-layer','为什么按层次搜索能得到最少道路数？',
     table(['队列','C 的层次/前驱','T 的层次/前驱'],[['B，C，T','2 / A','2 / A']])+
     p('由前驱 T←A←S 逆向恢复 S–A–T。所有层次较小的顶点先于更深层处理，因此首次发现的层次就是最少边数。'),
     'search','从 FIFO 与发现标记理解最少边数','短预测与反馈4分钟',('B，C，T','2 / A'),layout='columns')
-add('distance-state','如果每条道路的通行时间不同，需要维护什么？',
+add('distance-state','道路通行时间不全相同时，需要维护什么？',
     cols(diagram(E,'红粗线：当前已知路径 S–B–C。',marked=[('S','B'),('B','C')],legend=''),
          '<div>'+panel('从边数到累计距离',p('经过 S–B–C 的时间为 '+math('2+2=4')+' 分钟。')+
          p('暂定距离 '+math('d[C]=4')+'：目前已知到 C 的最短路径的长度，不一定已最终确定。'))+
@@ -116,17 +116,18 @@ add('distance-state','如果每条道路的通行时间不同，需要维护什�
     'search','建立暂定距离、前驱、确认集合的角色')
 d=rounds('dijkstra');k=rounds('prim')
 exercise('dijkstra-update','怎样利用新确认顶点改进路径？',
-    req(diagram(E,'已确认 S，下一轮选 B。',states={'S':'visited','B':'current'}),'完整道路图')+
+    req(diagram(E,'回到刚处理完 S 的时刻，本轮选 B。',states={'S':'visited','B':'current'}),'完整道路图')+
     req(table(['顶点']+list(V),[['暂定距离']+[fmt(v) for v in d[1]['val']],['前驱']+[pred(v) for v in d[1]['parent']]])+
     p(r'已确认 \(U=\{S\}\)；\(d[B]=2\)。','d24-compact'),'处理 B 前的状态'),
-    p(r'依次比较尚未确认邻居的候选距离 \(d[B]+w(B,v)\)，严格改善才更新前驱。')+
-    p('非负权；同值选编号较小者（编号 S、A、B、C、T 依次 0–4）。')+
-    call('预测 C 的新距离及前驱。'),
+    p(r'依次比较尚未确认邻居的候选距离 \(d[B]+w(B,v)\)，严格改善才更新距离和前驱。')+
+    p('边权非负，同值选小编号（S、A、B、C、T 依次为 0–4）。')+
+    call('预测 C 在处理 B 后的暂定距离和前驱。此时 C 已确认吗？为什么？'),
     p(r'\(2+2=4<\infty\)，故 \(d[C]=4\)，前驱 B。')+
+    p(r'本轮只确认 B，\(U=\{S,B\}\)。C 的暂定距离虽已最小，要等下一轮被选中才确认。')+
     p('全部确认顺序：S → B → C → A → T。')+
     table(['顶点']+list(V),[['最终距离（分钟）']+[fmt(v) for v in d[-1]['val']],['前驱']+[pred(v) for v in d[-1]['parent']]])+
-    p('单目标 T 可在确认 T 时停止；本例为展示全源结果，运行至全部可达顶点确认。','d24-meta'),
-    'search','把已知路径延伸和严格改善落实到状态','短预测与反馈4分钟',('前驱 B。','全部确认顺序'))
+    p('只求 S 到 T 时，确认 T 即可停止。本例求单源最短路径，列出从 S 到所有可达顶点的最短距离。','d24-meta'),
+    'search','区分暂定距离的更新与顶点的确认','短预测与反馈4分钟',('前驱 B。','全部确认顺序'))
 exercise('closure-predict','关闭 B–C 后，两种最优结果怎样变化？',
     req(diagram(R1,'B–C 已双向关闭，其余道路及时间不变。'),'关闭后的完整路网')+
     req(p('原图：最少道路数 2（S–A–T）；最短时间 6 分钟（S–B–C–T）。','d24-compact'),'原图结果与对照条件'),
@@ -168,7 +169,7 @@ add('prim-cut-key','怎样用最低代价把新地点接入当前树？',
     'trees','建立当前割、接入边权、选边和更新的联系')
 
 
-# 19: approved CP2 comparison task, unchanged.
+# 19: compare local updates before the full trajectories on p20.
 d=rounds('dijkstra'); k=rounds('prim')
 assert d[2]['used']==k[2]['used']==('S','B')
 def state_table(ds,ks):
@@ -181,7 +182,7 @@ def state_table(ds,ks):
 initial=cols(req(diagram(E,'同一数学图：道路时间（分钟）／建设成本（单位）。',states={'S':'visited','B':'visited','C':'current'}),'完整边及权值'),
     req(p(r'处理 B 后：\(U=\{S,B\}\)，本轮均选择 C。','d24-compact')+state_table(d[2],k[2]),'完整更新前状态、编号及前驱'))
 rules='<div class="d24-rule-strip">'+p(r'<b>Dijkstra</b> 累计距离：\(d[C]+w(C,v)\)')+p(r'<b>Prim</b> 接入边权：\(w(C,v)\)')+'</div>'
-q19=p('独立作答 · 4 分钟：处理 C 后，A、T 的候选值、更新与前驱？下轮选谁？')+p(r'严格改善才更新；同值取小编号。\(U\)：已确认／已纳入；已确认 \(d\)：最终距离；已纳入 \(\mathrm{key}\)：历史接入边权（根约定为 0）；\(\infty\)：暂无候选。','d24-meta')
+q19=p('独立作答 · 4 分钟：处理 C 后，A、T 的候选值、更新与前驱？下轮各选谁？为什么？')+p(r'严格改善才更新；同值取小编号。\(U\)：已确认／已纳入；已确认 \(d\)：最终距离；已纳入 \(\mathrm{key}\)：历史接入边权（根约定为 0）；\(\infty\)：暂无候选。','d24-meta')
 a19=table(['待更新顶点','Dijkstra：累计距离（分钟）','Prim：接入边权（成本单位）'],[
     ('A',math('4+3=7')+'；保留 6，前驱 S', '3；更新为 3，前驱 C'),
     ('T',math('4+2=6')+'；更新为 6，前驱 C','2；更新为 2，前驱 C')])+call('下轮 Dijkstra 选 A（A、T 同为 6，编号较小）；Prim 选 T（接入成本 2 小于 A 的 3）。')+p('Dijkstra 比较另一条到目标的累计路径；Prim 比较从当前树进入目标的一条边。','d24-meta')
@@ -255,11 +256,13 @@ add('complexity-conditions','换一种图表示，算法就一定更快吗？',
          ['DFS / BFS：矩阵',math('O(n^2)'),'扫描矩阵'],
          ['DFS / BFS：邻接表',math('O(n+m)'),'枚举实际邻接项'],
          ['Dijkstra / Prim：矩阵＋数组',math('O(n^2)'),'候选扫描＋矩阵扫描'],
+         ['Dijkstra / Prim：邻接表＋数组',math('O(n^2+m)'),'仍逐轮扫描数组选最小'],
          ['Dijkstra / Prim：邻接表＋索引二叉堆',math(r'O((n+m)\log n)'),'堆更新和取最小'],
          ['Kruskal：归并排序＋优化并查集',math(r'O(n+m\log m+m\alpha(n))'),'排序、按秩合并与路径压缩']])+
-    p(r'空间：矩阵 \(O(n^2)\)，邻接表 \(O(n+m)\)。稀疏图通常更适合邻接表，但还要考虑操作需求。','d24-compact')+
+    p(r'空间：矩阵 \(O(n^2)\)，邻接表 \(O(n+m)\)。本例只换邻接表，邻居扫描从 25 个位置减为 12 项，选最小仍扫 25 个槽位。','d24-compact')+
     support('complexity-why','按需理解：这些量级如何得到？',
-        p(r'邻接表配数组扫描仍是 \(O(n^2+m)\)，最小候选扫描不会消失。索引堆支持 decrease-key；归并排序最坏 \(O(m\log m)\)；并查集按秩合并＋路径压缩的摊还代价用 \(\alpha(n)\) 表示，连通非平凡图 Kruskal 可简写为 \(O(m\log m)\)。')+
+        p(r'无向图完整访问 \(2m\) 个邻接项。用数组选最小，至多 \(n\) 轮，每轮扫 \(n\) 个槽位。换用索引堆，至多取最小 \(n\) 次、降低键值 \(O(m)\) 次。')+
+        p(r'归并排序最坏 \(O(m\log m)\)。并查集按秩合并并做路径压缩，操作的摊还代价为 \(O(\alpha(n))\)，其中 \(\alpha\) 为增长极慢的反阿克曼函数。连通非平凡图上 Kruskal 可简写为 \(O(m\log m)\)。')+
         p(r'\(O\) 表示渐近上界，\(\Omega\) 下界，\(\Theta\) 紧确量级；不把 \(O\) 当作最坏情况的同义词。多点对查询还有 Floyd 等方法，按需求选择。')),
     'choice','基于实现条件理解算法代价','关键比较2分钟；推导按需')
 exercise('c11-predict-run','让程序复现刚才的计算结果',
@@ -267,19 +270,19 @@ exercise('c11-predict-run','让程序复现刚才的计算结果',
     p('先预测 S→T 的最少道路数、最短时间及两条路径；再预测最小生成树边集与总成本。')+
     p(code_link()+'。将源码放入自己的目录中的 code/ 子目录，再从其父目录执行（或使用等效 C11 IDE）：','d24-compact')+
     '<pre><code>gcc -std=c11 -Wall -Wextra '+chr(92)+'\n  code/graph_demo.c -o graph_demo\n./graph_demo base</code></pre>'+
-    p('邻接矩阵：BFS 用队列，Dijkstra/Prim 用数组扫描；Kruskal 用稳定插入排序及优化并查集。演示不是堆优化实现。','d24-meta'),
+    p(r'邻接矩阵下，BFS 用队列，Dijkstra 和 Prim 用数组扫描。Kruskal 用优化并查集和稳定插入排序，排序最坏为 \(O(m^2)\)。','d24-meta'),
     table(['计算','预期输出（base）'],[['BFS','S–A–T；2 条道路'],['Dijkstra','S–B–C–T；6 分钟'],['Prim','SB、BC、CT、AC；总成本 9'],['Kruskal','SB、BC、CT、AC；总成本 9']])+
     p('核对程序输出的路径、目标值、边集；若不一致，检查输入、计算目标、并列规则和实现。','d24-meta'),
     'choice','从预测到真实运行核对','课堂演示2.5分钟',('S–A–T；2 条道路','总成本 9'))
 # Candidate p28: independent scenario (not homework H).
-n_input=req(diagram(NE,'固定双向连接；边权在两个独立任务中分别表示分钟、建设成本。'),'迁移图完整边和权值')+req(p('编号：P=0、Q=1、R=2、U=3；邻接枚举按编号升序。边权非负。','d24-compact'),'编号及并列规则')
-n_prompt=p('<b>独立作答 · 5 分钟</b>')+p('<b>道路：</b>从 P 到 U，分别求最少道路数、最短时间及相应路径，选择算法。')+p('<b>建设：</b>若要连接全部地点且总成本最小，是什么问题？用哪种算法？')+p('<b>表示：</b>若扩展为每点仅有少量邻居、主要枚举邻居的大图，如何存储？为什么？')
+n_input=req(diagram(NE,'双向连接固定。边权按任务表示时间（分钟）或建设成本。'),'迁移图完整边和权值')+req(p('编号：P=0、Q=1、R=2、U=3；邻接枚举按编号升序。边权非负。','d24-compact'),'编号及并列规则')
+n_prompt=p('<b>独立作答 · 5 分钟</b>')+p('<b>道路：</b>从 P 到 U，求最少道路数、最短时间及相应路径。各选一种算法，用一句话说明理由。')+p('<b>建设：</b>以最低总成本连通全部地点，是什么问题？选一种算法并说明依据。')+p('<b>表示：</b>大图中每点邻居很少，常需枚举邻居。选什么表示？能省去哪类扫描？')
 n_answer=call('先区分目标，再选择支持目标的计算机制。')+table(['计算任务','结果或方法及理由'],[
-    ('最少道路数','P–Q–U，2 条道路（P–R–U 同优）；广度优先搜索（Breadth-First Search, BFS），按层推进。'),
-    ('最短时间','P–R–Q–U，'+math('2+1+1=4')+' 分钟；Dijkstra，边权非负。'),
-    ('建设总成本最小','最小生成树（Minimum Spanning Tree, MST）；Prim 或 Kruskal。'),
-    ('表示','邻接表：只枚举实际邻接项；空间 '+math('O(n+m)')+'，矩阵为 '+math('O(n^2)')+'。')])+p(r'拓展核对（非必算）：建设边 PR、RQ、QU，共 \(2+1+1=4\) 成本单位。','d24-meta')
-COURSE.add('transfer','面对新的网络，怎样选择计算方法？',lesson(task_workspace(n_input,n_prompt,n_answer)),section='choice',role='exercise',goal='独立选择路径/建树方法与图表示',activity='独立5分钟；反馈2分钟',withheld_results=('P–R–Q–U','只枚举实际邻接项'))
+    ('最少道路数','P–Q–U，2 条道路（P–R–U 同优）；BFS 按边数逐层推进，首次到达 U 时边数最少。'),
+    ('最短时间','P–R–Q–U，'+math('2+1+1=4')+' 分钟。边权非负，Dijkstra 可逐次确认最小暂定距离。'),
+    ('最低建设成本','最小生成树。Prim 取最轻跨割边，或 Kruskal 取最轻跨分量边，割性质保证安全。'),
+    ('表示','邻接表：只枚举实际邻接项，省去整行矩阵扫描。空间 '+math('O(n+m)')+'，矩阵为 '+math('O(n^2)')+'。')])+p(r'拓展核对（非必算）：建设边 PR、RQ、QU，共 \(2+1+1=4\) 成本单位。','d24-meta')
+COURSE.add('transfer','面对新的网络，怎样选择计算方法？',lesson(task_workspace(n_input,n_prompt,n_answer)),section='choice',role='exercise',goal='独立选择路径与建树算法、图表示并说明理由',activity='独立5分钟；反馈2分钟',withheld_results=('P–R–Q–U','只枚举实际邻接项'))
 
 # 29–30: synthesize and publish actual homework.
 add('summary','从目标到算法选择，需要判断什么？',
